@@ -15,7 +15,7 @@ export function ShotclockMark({ className }: { className?: string }) {
 
 export function ShotclockLogo() {
   return (
-    <Link href="/" className="flex items-center gap-2.5 rounded-lg text-[1.1875rem] font-bold tracking-[-0.03em] text-ink">
+    <Link href="/" className="wordmark">
       <ShotclockMark className="size-8" />
       Shotclock
     </Link>
