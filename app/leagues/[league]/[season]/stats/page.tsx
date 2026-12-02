@@ -21,7 +21,7 @@ const SORTS = {
   margin: { label: 'Average margin', value: (row: TeamStats) => row.averageMargin, direction: -1 },
 } as const
 type Sort = keyof typeof SORTS
-const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted'
+const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground'
 
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   return { title: (await loadSeason(params, searchParams)).title('Stats') }
@@ -48,7 +48,7 @@ function SortHeader({ id, sort, href, children }: { id: Sort; sort: Sort; href: 
 function LeaderTile({ label, leader, value, league, season }: { label: string; leader: Leader; value: string; league: string; season: string }) {
   return (
     <div className="stat-block p-4">
-      <p className="text-sm text-muted">{label}</p>
+      <p className="text-sm text-muted-foreground">{label}</p>
       <p className="mt-1.5 text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] tabular">{leader ? value : '–'}</p>
       {leader && <Link href={teamHref(league, season, leader.team.id)} className="mt-2 flex items-center gap-2 text-sm font-semibold hover:underline"><TeamBadge name={leader.team.name} abbreviation={leader.team.abbreviation} size="sm" /><span className="truncate">{leader.team.name}</span></Link>}
     </div>
@@ -75,7 +75,7 @@ export default async function StatsPage({ params, searchParams }: Props) {
             <LeaderTile label="Best average margin" leader={margin} value={formatSignedAverage(margin?.value ?? null)} league={league.slug} season={season.slug} />
             <LeaderTile label="Longest win streak" leader={winStreak} value={String(winStreak?.value ?? '–')} league={league.slug} season={season.slug} />
           </div>
-        ) : <p className="mt-3 text-muted">Stats fill in after the first final score.</p>}
+        ) : <p className="mt-3 text-muted-foreground">Stats fill in after the first final score.</p>}
       </section>
       <section aria-labelledby="stats-table" className="tile overflow-hidden py-5 sm:py-6">
         <TileHeader id="stats-table" title="Team stats" className="mb-2 px-5 sm:px-6" />
@@ -112,7 +112,7 @@ export default async function StatsPage({ params, searchParams }: Props) {
                   <td className="px-3 text-right tabular">{formatAverage(row.allowedPerGame)}</td>
                   <td className="px-3 text-right tabular">{formatSignedAverage(row.averageMargin)}</td>
                   <td className="px-3 text-right tabular">{formatPct(row.winPct)}</td>
-                  <td className="px-3 text-right text-muted tabular">{row.gamesPlayed}</td>
+                  <td className="px-3 text-right text-muted-foreground tabular">{row.gamesPlayed}</td>
                   <td className="px-3 text-right tabular">{row.home.wins}–{row.home.losses}</td>
                   <td className="px-3 text-right tabular">{row.away.wins}–{row.away.losses}</td>
                   <td className="px-3 text-right tabular"><Streak value={row.streak} /></td>
@@ -122,7 +122,7 @@ export default async function StatsPage({ params, searchParams }: Props) {
             </tbody>
           </table>
         </ScrollTable>
-        <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted sm:px-6">
+        <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted-foreground sm:px-6">
           Stats include every final game in the division, playoffs too. Forfeits count as wins and losses but are left out of points and averages. PPG is points scored per game, OPP is points allowed per game.
         </p>
       </section>

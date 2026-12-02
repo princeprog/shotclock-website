@@ -1,9 +1,10 @@
-import { cn } from '@/lib/utils'
+import { Badge } from '@/components/ui/badge'
 
 export function StatusPill({ status, className }: { status: 'active' | 'completed'; className?: string }) {
   return (
-    <span className={cn('inline-flex h-7 items-center rounded-full px-3 text-[0.8125rem] font-bold', status === 'active' ? 'bg-win-wash text-win' : 'bg-wash text-muted', className)}>
+    <Badge variant={status === 'active' ? 'secondary' : 'outline'} className={className}>
+      {status === 'active' && <span aria-hidden="true" className="size-1.5 rounded-full bg-win" />}
       {status === 'active' ? 'Active' : 'Completed'}
-    </span>
+    </Badge>
   )
 }

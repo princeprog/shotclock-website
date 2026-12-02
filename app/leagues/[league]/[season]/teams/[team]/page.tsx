@@ -48,15 +48,15 @@ export default async function TeamPage({ params }: Props) {
         <TeamBadge name={team.name} abbreviation={team.abbreviation} size="lg" />
         <div className="min-w-0 flex-1">
           <h2 className="section-title">{team.name}</h2>
-          <p className="mt-1 text-muted">{division.name}{ranked && <> · {ordinal(standing.rank)} of {division.teamCount}</>}</p>
+          <p className="mt-1 text-muted-foreground">{division.name}{ranked && <> · {ordinal(standing.rank)} of {division.teamCount}</>}</p>
         </div>
-        {stats.lastFive.length > 0 && <div className="text-sm text-muted"><p className="mb-1">Last five</p><FormGuide results={stats.lastFive} /></div>}
+        {stats.lastFive.length > 0 && <div className="text-sm text-muted-foreground"><p className="mb-1">Last five</p><FormGuide results={stats.lastFive} /></div>}
         <FollowButton teamId={team.teamId} teamName={team.name} />
       </section>
       <dl className="team-record grid grid-cols-2 sm:grid-cols-4">
         {facts.map(([label, value]) => (
           <div key={label} className="px-4 py-3.5">
-            <dt className="text-sm text-muted">{label}</dt>
+            <dt className="text-sm text-muted-foreground">{label}</dt>
             <dd className="mt-1 text-[1.375rem] font-extrabold tracking-[-0.02em] text-ink tabular">{value}</dd>
           </div>
         ))}

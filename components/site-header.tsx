@@ -1,20 +1,37 @@
 import Link from 'next/link'
-import { ArrowUpRight } from 'lucide-react'
 import { MobileMenu } from './mobile-menu'
 import { ShotclockLogo } from './shotclock-logo'
+import { Button } from './ui/button'
 import { loginUrl, signupUrl } from '@/lib/site'
 
-export const siteLinks = [
-  { href: '/leagues', label: 'League directory' },
+const links = [
+  { href: '/leagues', label: 'Leagues' },
   { href: '/#how-it-works', label: 'For organizers' },
-  { href: '/#for-families', label: 'For fans' },
+  { href: '/#faq', label: 'FAQ' },
 ]
 
 export function SiteHeader() {
-  return <header className="mast"><div className="wrap mast-inner">
-    <ShotclockLogo />
-    <nav aria-label="Main" className="mast-nav">{siteLinks.map(link => <Link key={link.href} href={link.href}>{link.label}</Link>)}</nav>
-    <div className="mast-actions"><a className="login" href={loginUrl}>Log in</a><a className="button primary compact" href={signupUrl}>Sign up <ArrowUpRight size={16} /></a>
-      <MobileMenu links={siteLinks} loginUrl={loginUrl} /></div>
-  </div></header>
+  return (
+    <header className="mast">
+      <div className="wrap mast-inner">
+        <ShotclockLogo />
+        <nav aria-label="Main" className="mast-nav">
+          {links.map((link) => (
+            <Link key={link.href} href={link.href}>
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="mast-actions">
+          <Button asChild variant="ghost" className="login">
+            <a href={loginUrl}>Log in</a>
+          </Button>
+          <Button asChild>
+            <a href={signupUrl}>Sign up</a>
+          </Button>
+          <MobileMenu links={links} loginUrl={loginUrl} />
+        </div>
+      </div>
+    </header>
+  )
 }

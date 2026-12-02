@@ -17,7 +17,7 @@ export function NextGame({ games, timeZone, league, season, className = '' }: { 
       <section aria-labelledby="next-game" className={`next-fixture p-5 sm:p-6 ${className}`}>
         <h2 id="next-game" className="fixture-label">Next game</h2>
         <p className="mt-3 text-lg font-bold">No upcoming games are scheduled in this division.</p>
-        {!teamId && <p className="mt-2 text-sm text-muted">Follow your team on the <Link href={seasonHref(league, season, 'teams')} className="font-semibold text-orange-ink underline">Teams</Link> tab to see its games first.</p>}
+        {!teamId && <p className="mt-2 text-sm text-muted-foreground">Follow your team on the <Link href={seasonHref(league, season, 'teams')} className="font-semibold text-orange-ink underline">Teams</Link> tab to see its games first.</p>}
       </section>
     )
   }

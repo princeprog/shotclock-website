@@ -1,50 +1,99 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
-import type { Metadata } from 'next'
-import { getDirectory, getUpcoming } from '@/lib/api'
-import { Courtside } from '@/components/landing/courtside'
+import { getDirectory, getGames, getStandings } from '@/lib/api'
+import { requestTime } from '@/lib/clock'
+import { signupUrl } from '@/lib/site'
+import { Button } from '@/components/ui/button'
+import { LeagueSearch } from '@/components/league-search'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { LeagueShowcase } from '@/components/landing/league-showcase'
-import { LeagueSearch } from '@/components/league-search'
-import { When } from '@/components/when'
-import { seasonHref } from '@/lib/routes'
-import { signupUrl } from '@/lib/site'
+import { SeasonPreview } from '@/components/landing/season-preview'
+import { Faq1 } from '@/components/faq1'
 
-export const metadata: Metadata = { title: { absolute: 'Shotclock — Local basketball leagues' }, description: 'Run your basketball league, find the next tip-off and follow every result on Shotclock.' }
-
-const questions = [
-  ['Do fans need an account?', 'Anyone can browse published leagues, find games and check standings. Follow a team to highlight its games on this browser.'],
-  ['Which seasons are public?', 'The organizer chooses when to publish a league. Visitors can browse its active and completed public seasons.'],
-  ['Can I manage more than one league?', 'Yes. One organization can manage several leagues, each with its own divisions, seasons, teams and schedules.'],
-  ['How are standings calculated?', 'Final regular-season scores determine the table, using the league’s tiebreakers. Forfeits count toward team records.'],
-]
+export const metadata: Metadata = {
+  title: { absolute: 'Shotclock — Local basketball leagues' },
+  description: 'Find your basketball league, see final scores and follow the standings on Shotclock.',
+}
 
 export default async function LandingPage() {
-  const [directory, upcoming] = await Promise.all([getDirectory(undefined, 1).catch(() => null), getUpcoming(1).catch(() => [])])
-  const game = upcoming[0]
-  return <main>
-    <section className="wrap cover">
-      <div className="cover-copy">
-        <p className="kicker"><span className="stripes" aria-hidden="true" /> Community basketball</p>
-        <h1>Meet you<br />at <em>tip-off.</em></h1>
-        <p className="cover-summary">Run the league. Follow your team. Get every schedule, score and standing straight from the scorer’s table.</p>
-        <div className="hero-actions"><Link href="/leagues" className="button primary">Find a league <ArrowRight /></Link><a className="button outline" href={signupUrl}>Run a league <ArrowUpRight /></a></div>
-      </div>
-      <Courtside />
-    </section>
-    <section className="finder-band" id="for-families"><div className="wrap finder-inner">
-      <div><h2>Find your team.</h2><p>Search by league, team or city.</p></div>
-      <LeagueSearch />
-    </div></section>
-    <section className="wrap feature-section">
-      <div className="section-line"><h2>Around the leagues</h2><Link href="/leagues" className="text-action">Full directory <ArrowUpRight /></Link></div>
-      {game?.scheduledAt && <Link className="up-next" href={seasonHref(game.league.slug, game.season.slug, 'schedule', { division: game.division.id })}><span className="kicker">Next tip-off</span><strong>{game.home.name} <small>vs</small> {game.away.name}</strong><span><When iso={game.scheduledAt} timeZone={game.league.timeZone} /> · {game.league.name}</span><ArrowRight /></Link>}
-      {directory ? <LeagueShowcase leagues={directory.items.slice(0, 6)} /> : <p className="empty-line">League listings are temporarily unavailable.</p>}
-    </section>
-    <section className="organizers" id="how-it-works"><div className="wrap feature-section">
-      <p className="kicker">For organizers</p><div className="section-line"><h2>From roster to results.</h2><a href={signupUrl} className="text-action">Start a league <ArrowUpRight /></a></div>
-      <HowItWorks />
-    </div></section>
-    <section id="faq" className="wrap faq feature-section"><h2>Good to know.</h2><div>{questions.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>
-  </main>
+  const directory = await getDirectory(undefined, 1).catch(() => null)
+  const league = directory?.items[0]
+  const [games, standings] = league?.divisionCount
+    ? await Promise.all([
+        getGames(league.slug, league.season.slug, {}).catch(() => null),
+        getStandings(league.slug, league.season.slug).catch(() => null),
+      ])
+    : [null, null]
+  const now = requestTime()
+  const result = games?.games.findLast((game) => game.status === 'completed')
+  const fixture = games?.games.find(
+    (game) => game.status === 'scheduled' && game.scheduledAt && Date.parse(game.scheduledAt) >= now,
+  )
+
+  return (
+    <main>
+      <section className="wrap landing-hero">
+        <div className="hero-intro">
+          <h1>
+            A home for your
+            <br />
+            basketball league.
+          </h1>
+          <p>Schedules, scores and standings for the people who play, run and follow local basketball.</p>
+          <div className="hero-actions">
+            <Button asChild size="lg">
+              <Link href="/leagues">
+                Find a league <ArrowRight data-icon="inline-end" />
+              </Link>
+            </Button>
+            <Button asChild size="lg" variant="outline">
+              <a href={signupUrl}>Run a league</a>
+            </Button>
+          </div>
+        </div>
+        <SeasonPreview
+          league={league}
+          result={result}
+          fixture={fixture}
+          directoryAvailable={!!directory}
+          gamesAvailable={!league?.divisionCount || !!games}
+          standingsAvailable={!league?.divisionCount || !!standings}
+          leaders={
+            standings?.rows.slice(0, 3).map(({ rank, team, wins, losses }) => ({ rank, team, wins, losses })) ?? []
+          }
+          division={standings?.division.name}
+        />
+      </section>
+      <section id="for-families" className="league-band">
+        <div className="wrap landing-section">
+          <div className="section-bar">
+            <div>
+              <h2>Find your league</h2>
+              <p>Search by league, team or city.</p>
+            </div>
+            <LeagueSearch />
+          </div>
+          {directory ? (
+            <LeagueShowcase leagues={directory.items.slice(0, 6)} />
+          ) : (
+            <p className="empty-line">League listings are temporarily unavailable.</p>
+          )}
+          <Link href="/leagues" className="inline-action">
+            Full directory <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+      <section id="how-it-works" className="wrap landing-section">
+        <div className="section-bar">
+          <h2>League management tools</h2>
+          <a href={signupUrl} className="inline-action">
+            Get started <ArrowUpRight size={16} />
+          </a>
+        </div>
+        <HowItWorks />
+      </section>
+      <Faq1 />
+    </main>
+  )
 }

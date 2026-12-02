@@ -7,14 +7,14 @@ import { When } from '@/components/when'
 import { cn } from '@/lib/utils'
 
 function TeamLine({ side, won, completed, forfeited, href }: { side: Side; won: boolean; completed: boolean; forfeited: boolean; href?: string }) {
-  const name = <span className={cn('truncate', (completed && !won) || !side.teamId ? 'text-muted' : 'text-ink', won && 'font-bold')}>{side.name}</span>
+  const name = <span className={cn('truncate', (completed && !won) || !side.teamId ? 'text-muted-foreground' : 'text-ink', won && 'font-bold')}>{side.name}</span>
   return (
     <div className="flex min-w-0 items-center gap-2.5 py-1">
       {side.teamId ? <TeamBadge name={side.name} abbreviation={side.abbreviation} size="sm" /> : <span aria-hidden="true" className="size-7 shrink-0 rounded-full border border-dashed border-line" />}
       {href ? <Link href={href} className="min-w-0 truncate hover:underline">{name}</Link> : name}
       <FollowMark teamId={side.teamId} />
       {forfeited && <span className="text-xs font-semibold text-loss">Forfeit</span>}
-      {completed && <span className={cn('ml-auto pl-3 text-lg tabular', won ? 'font-extrabold text-ink' : 'text-muted')}>{side.score}</span>}
+      {completed && <span className={cn('ml-auto pl-3 text-lg tabular', won ? 'font-extrabold text-ink' : 'text-muted-foreground')}>{side.score}</span>}
     </div>
   )
 }
@@ -38,16 +38,16 @@ export function GameRow({ game, timeZone, showDay = true, teamHref, gameHref, no
         <p className="text-ink tabular">
           {game.scheduledAt ? <>
             {showDay && <span className="font-semibold sm:block"><When iso={game.scheduledAt} timeZone={timeZone} show="day" /><span className="sm:hidden"> · </span></span>}
-            <span className={cn(showDay ? 'text-muted' : 'font-semibold')}><When iso={game.scheduledAt} timeZone={timeZone} show="time" /></span>
+            <span className={cn(showDay ? 'text-muted-foreground' : 'font-semibold')}><When iso={game.scheduledAt} timeZone={timeZone} show="time" /></span>
           </> : 'Time to be set'}
         </p>
-        {stage && <p className={cn('text-xs sm:mt-0.5', game.stage === 'preliminary' ? 'text-muted' : 'font-bold text-ink')}>{stage}</p>}
+        {stage && <p className={cn('text-xs sm:mt-0.5', game.stage === 'preliminary' ? 'text-muted-foreground' : 'font-bold text-ink')}>{stage}</p>}
       </div>
       <div className="min-w-0">
         <TeamLine side={game.home} won={homeWon} completed={completed} forfeited={game.forfeit === 'home'} href={game.home.id ? teamHref?.(game.home.id) : undefined} />
         <TeamLine side={game.away} won={completed && !homeWon} completed={completed} forfeited={game.forfeit === 'away'} href={game.away.id ? teamHref?.(game.away.id) : undefined} />
       </div>
-      <div className="flex items-center justify-between gap-3 text-sm text-muted sm:flex-col sm:items-end sm:text-right">
+      <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-col sm:items-end sm:text-right">
         <p className="min-w-0 truncate">{game.venue ? game.venue.name : 'Venue to be announced'}</p>
         {game.status === 'live' ? <LiveBadge href={href} />
           : completed ? (href ? <Link href={href} className="inline-flex items-center gap-2 text-xs hover:underline"><span className="rounded-full bg-wash px-2.5 py-0.5 font-bold text-ink">Final</span>Box score</Link> : <span className="rounded-full bg-wash px-2.5 py-0.5 text-xs font-bold text-ink">Final</span>)
@@ -58,7 +58,7 @@ export function GameRow({ game, timeZone, showDay = true, teamHref, gameHref, no
 }
 
 export function GameList({ games, timeZone, teamHref, gameHref, now, empty }: { games: Game[]; timeZone: Zone; teamHref?: (teamId: string) => string; gameHref?: (gameId: string) => string; now: number; empty?: string }) {
-  if (!games.length) return empty ? <p className="px-5 py-8 text-center text-muted">{empty}</p> : null
+  if (!games.length) return empty ? <p className="px-5 py-8 text-center text-muted-foreground">{empty}</p> : null
   return <ul className="divide-y divide-line">{games.map((game) => <GameRow key={game.id} game={game} timeZone={timeZone} teamHref={teamHref} gameHref={gameHref} now={now} />)}</ul>
 }
 
@@ -67,9 +67,9 @@ export function MatchRow({ game, timeZone, href }: { game: Game; timeZone: Zone;
   const content = (
     <>
       <span className="min-w-0 font-semibold text-ink sm:truncate">
-        {game.home.name}<span className="ml-1 inline-flex align-[-0.1em]"><FollowMark teamId={game.home.teamId} /></span> <span className="font-normal text-muted">vs</span> {game.away.name}<span className="ml-1 inline-flex align-[-0.1em]"><FollowMark teamId={game.away.teamId} /></span>
+        {game.home.name}<span className="ml-1 inline-flex align-[-0.1em]"><FollowMark teamId={game.home.teamId} /></span> <span className="font-normal text-muted-foreground">vs</span> {game.away.name}<span className="ml-1 inline-flex align-[-0.1em]"><FollowMark teamId={game.away.teamId} /></span>
       </span>
-      <span className="shrink-0 text-sm text-muted tabular">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={timeZone} /> : 'Time to be set'}</span>
+      <span className="shrink-0 text-sm text-muted-foreground tabular">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={timeZone} /> : 'Time to be set'}</span>
     </>
   )
   return (

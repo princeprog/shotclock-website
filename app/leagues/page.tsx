@@ -36,7 +36,7 @@ function LeagueRow({ league }: { league: DirectoryLeague }) {
 function UpcomingTile({ game }: { game: UpcomingGame }) {
   return (
     <li className="tile relative w-72 shrink-0 p-4">
-      <p className="truncate text-[0.8125rem] font-semibold text-muted">
+      <p className="truncate text-[0.8125rem] font-semibold text-muted-foreground">
         <Link href={seasonHref(game.league.slug, game.season.slug, 'schedule', { division: game.division.id })} className="after:absolute after:inset-0 after:rounded-[18px]">{game.league.name}</Link>
       </p>
       <p className="mt-0.5 text-sm font-semibold text-ink tabular">{game.scheduledAt && <When iso={game.scheduledAt} timeZone={game.league.timeZone} />}</p>
@@ -47,7 +47,7 @@ function UpcomingTile({ game }: { game: UpcomingGame }) {
           </p>
         ))}
       </div>
-      <p className="mt-2 truncate text-sm text-muted">{game.division.name}{game.venue ? ` · ${game.venue.name}` : ''}</p>
+      <p className="mt-2 truncate text-sm text-muted-foreground">{game.division.name}{game.venue ? ` · ${game.venue.name}` : ''}</p>
     </li>
   )
 }
@@ -62,8 +62,9 @@ export default async function DirectoryPage({ searchParams }: Props) {
     <main className="directory">
       <header className="directory-head">
         <div className="wrap directory-intro">
-          <h1 className="directory-title">League<br /><em>directory.</em></h1>
-          <div><p>Find local teams, game times and results published by your league.</p><LeagueSearch query={q} /></div>
+          <h1 className="directory-title">League directory</h1>
+          <p>Schedules, scores and standings from published basketball leagues.</p>
+          <LeagueSearch query={q} />
         </div>
       </header>
       <div className="wrap directory-body">
@@ -83,12 +84,12 @@ export default async function DirectoryPage({ searchParams }: Props) {
         </SectionHeading>
         {directory.items.length ? (
           <>
-            <p className="mb-4 text-sm text-muted">{directory.total} {directory.total === 1 ? 'league' : 'leagues'}</p>
+            <p className="mb-4 text-sm text-muted-foreground">{directory.total} {directory.total === 1 ? 'league' : 'leagues'}</p>
             <ul className="directory-list">{directory.items.map((league) => <LeagueRow key={league.slug} league={league} />)}</ul>
             {directory.totalPages > 1 && (
               <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4 text-sm">
                 {page > 1 ? <Link href={pageHref(page - 1)} className="rounded-xl bg-surface px-4 py-2.5 font-semibold hover:bg-wash">Previous</Link> : <span />}
-                <span className="text-muted tabular">Page {page} of {directory.totalPages}</span>
+                <span className="text-muted-foreground tabular">Page {page} of {directory.totalPages}</span>
                 {page < directory.totalPages ? <Link href={pageHref(page + 1)} className="rounded-xl bg-surface px-4 py-2.5 font-semibold hover:bg-wash">Next</Link> : <span />}
               </nav>
             )}

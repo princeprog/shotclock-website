@@ -8,7 +8,7 @@ import { ScrollTable } from '@/components/scroll-table'
 import { TeamBadge } from '@/components/team-badge'
 import { cn } from '@/lib/utils'
 
-const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted'
+const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground'
 
 // A borderless table that sits inside a tile.
 export function StandingsTable({ rows, league, season, compact = false, caption }: { rows: StandingRow[]; league: string; season: string; compact?: boolean; caption: string }) {
@@ -34,7 +34,7 @@ export function StandingsTable({ rows, league, season, compact = false, caption 
         <tbody className="divide-y divide-line">
           {rows.map((row) => (
             <tr key={row.team.id} data-team={row.team.teamId} className="bg-surface">
-              <td className="py-3 pl-4 text-muted tabular">{row.rank}</td>
+              <td className="py-3 pl-4 text-muted-foreground tabular">{row.rank}</td>
               <th scope="row" className="sticky left-0 bg-inherit px-3 py-2.5 text-left font-medium">
                 <Link href={teamHref(league, season, row.team.id)} className="flex items-center gap-2.5 hover:underline">
                   <TeamBadge name={row.team.name} abbreviation={row.team.abbreviation} size="sm" />
@@ -42,7 +42,7 @@ export function StandingsTable({ rows, league, season, compact = false, caption 
                   <FollowMark teamId={row.team.teamId} />
                 </Link>
               </th>
-              {!compact && <td className="px-3 text-right tabular text-muted">{row.gamesPlayed}</td>}
+              {!compact && <td className="px-3 text-right tabular text-muted-foreground">{row.gamesPlayed}</td>}
               <td className="px-3 text-right font-bold tabular">{row.wins}</td>
               <td className="px-3 text-right tabular">{row.losses}</td>
               {!compact && <td className="px-3 text-right tabular">{formatPct(row.winPct)}</td>}

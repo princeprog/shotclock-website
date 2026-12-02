@@ -33,7 +33,7 @@ export default async function TeamsPage({ params, searchParams }: Props) {
             <TeamBadge name={team.name} abbreviation={team.abbreviation} size="lg" />
             <div className="min-w-0 flex-1">
               <Link href={teamHref(league.slug, season.slug, team.id)} className="block truncate text-[1.0625rem] font-bold text-ink hover:underline">{team.name}</Link>
-              <p className="mt-0.5 text-sm text-muted tabular">
+              <p className="mt-0.5 text-sm text-muted-foreground tabular">
                 {team.wins}–{team.losses}{hasResults && <> · {ordinal(team.rank)}</>}
                 {team.streak && <> · <Streak value={team.streak} /></>}
               </p>

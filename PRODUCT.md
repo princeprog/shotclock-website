@@ -40,9 +40,9 @@ Every schedule, score and standing comes directly from the organizer's own Shotc
 ## Brand Commitments
 
 - Shotclock name and ball mark (orange #E67145 rounded square, near-black #181310 linework, cream #FFF5E9 hand).
-- Approved direction (user, 2026-11-16, replacing the first light theme with court-line headers): "Bento", a clean standard website on a cool grey ground with white rounded tiles, near-black ink, Inter Tight, one Shotclock-orange tile for the next game per page, and round two-letter team monogram badges. No photos.
+- Public pages use shadcn/ui, neutral surfaces and Geist typography.
 - Standing preference (user, 2026-11-16, repeated twice): a standard website design that is clean and professional. Creativity belongs in details, never in themed costumes (scoreboards, programmes, broadcast graphics or transit maps were declined).
-- Landing page (user, 2026-11-17): follow the supplied sports-club reference layout in the Shotclock theme, use basketball photos like the reference, and put Log in / Sign up in the navbar. Photos are generated, generic scenes and stay on the landing page.
+- The landing page adapts Shadcnblocks layouts for a season preview, league search, organizer tools and frequently asked questions. Generic basketball photos stay on the landing page.
 
 ## Evidence on Hand
 

@@ -19,10 +19,10 @@ export default async function StandingsPage({ params, searchParams }: Props) {
   return (
     <section aria-labelledby="standings" className="tile overflow-hidden py-5 sm:py-6">
       <TileHeader id="standings" title={`${standings.division.name} standings`} className="mb-2 px-5 sm:px-6">
-        {!standings.hasResults && <span className="text-sm text-muted">Rankings update after the first final score.</span>}
+        {!standings.hasResults && <span className="text-sm text-muted-foreground">Rankings update after the first final score.</span>}
       </TileHeader>
       <StandingsTable rows={standings.rows} league={league.slug} season={season.slug} caption={`${standings.division.name} standings`} />
-      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted sm:px-6">
+      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted-foreground sm:px-6">
         Ranked by wins. Teams tied on wins are separated by head-to-head wins, then head-to-head point difference, then overall point difference. Standings count regular-season games; playoff games appear in the schedule.
       </p>
     </section>

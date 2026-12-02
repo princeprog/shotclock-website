@@ -49,7 +49,7 @@ export default async function SchedulePage({ params, searchParams }: Props) {
         <nav aria-label="Schedule view" className="inline-flex w-fit gap-1 rounded-sm border border-line-strong bg-surface p-1">
           {(['upcoming', 'results'] as const).map((item) => (
             <Link key={item} href={href({ view: item, team })} aria-current={view === item ? 'page' : undefined} scroll={false}
-              className={cn('inline-flex h-11 items-center rounded-sm px-4 text-[0.9375rem] font-semibold transition-colors', view === item ? 'bg-ink text-white' : 'text-muted hover:bg-wash hover:text-ink')}>
+              className={cn('inline-flex h-11 items-center rounded-sm px-4 text-[0.9375rem] font-semibold transition-colors', view === item ? 'bg-ink text-white' : 'text-muted-foreground hover:bg-wash hover:text-ink')}>
               {item === 'upcoming' ? 'Upcoming' : 'Results'}
             </Link>
           ))}
@@ -68,7 +68,7 @@ export default async function SchedulePage({ params, searchParams }: Props) {
           {view === 'results' ? `Final scores${teamName ? ` for ${teamName}` : ''} appear here once they’re recorded.` : `There are no games scheduled${teamName ? ` for ${teamName}` : ''} right now.`}
         </EmptyState>
       )}
-      {groups.length > 0 && !league.timeZone && <p className="text-sm text-muted">Times are shown in your device’s time zone.</p>}
+      {groups.length > 0 && !league.timeZone && <p className="text-sm text-muted-foreground">Times are shown in your device’s time zone.</p>}
     </div>
   )
 }

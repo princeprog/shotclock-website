@@ -19,7 +19,7 @@ export function SeasonSwitcher({ league, season, seasons }: { league: string; se
       <select id="season-switcher" value={season} onChange={(event) => router.push(seasonHref(league, event.target.value, tab === 'games' ? 'schedule' : tab))} className={pill}>
         {seasons.map((item) => <option key={item.slug} value={item.slug}>{item.name}{item.status === 'active' ? ' (active)' : ''}</option>)}
       </select>
-      <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted" />
+      <ChevronDownIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3 size-4 -translate-y-1/2 text-muted-foreground" />
     </div>
   )
 }

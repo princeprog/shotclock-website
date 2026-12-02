@@ -55,14 +55,14 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
         <div className="flex flex-col items-center gap-1.5 text-center">
           {game.status === 'live' ? <>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-loss px-2.5 py-0.5 text-xs font-bold text-white"><span aria-hidden="true" className="size-1.5 rounded-full bg-white" />LIVE</span>
-            <span className="text-sm font-semibold text-muted">{periodLabel(game.period, game.format.periodCount)}</span>
+            <span className="text-sm font-semibold text-muted-foreground">{periodLabel(game.period, game.format.periodCount)}</span>
             <span className="font-mono text-3xl font-bold tabular text-ink sm:text-4xl">{formatClock(remaining)}</span>
           </> : game.status === 'completed' ? <span className="rounded-full bg-wash px-3 py-1 text-xs font-bold text-ink">Final</span>
-            : <span className="text-sm text-muted">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={game.timeZone} /> : 'Time to be set'}</span>}
+            : <span className="text-sm text-muted-foreground">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={game.timeZone} /> : 'Time to be set'}</span>}
         </div>
         <Score side={game.away} align="end" href={game.away.seasonTeamId ? teamHrefs[game.away.seasonTeamId] : undefined} lost={game.status === 'completed' && game.away.score < game.home.score} />
       </section>
-      {game.status === 'scheduled' ? <p className="tile px-5 py-8 text-center text-muted">This game hasn’t started. The live score and player stats appear here when it begins.</p> : <>
+      {game.status === 'scheduled' ? <p className="tile px-5 py-8 text-center text-muted-foreground">This game hasn’t started. The live score and player stats appear here when it begins.</p> : <>
         <div className="grid gap-3.5 lg:grid-cols-2">
           {game.status === 'completed' && game.bestPlayer && <BestPlayer player={game.bestPlayer} />}
           <BoxScore side={game.home} bestRosterId={game.bestPlayer?.rosterId} />
@@ -72,11 +72,11 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
           <h2 id="plays" className="section-title px-5">{game.status === 'live' ? 'Latest plays' : 'Last plays'}</h2>
           {plays.length ? <ul className="mt-1 divide-y divide-line">{plays.slice(0, 15).map((play) => (
             <li key={play.id} className="flex items-center gap-4 px-5 py-2.5 text-sm">
-              <span className="w-20 shrink-0 font-mono text-xs text-muted tabular">{periodLabel(play.period, game.format.periodCount)} {play.clockMs !== null ? formatClock(play.clockMs) : ''}</span>
+              <span className="w-20 shrink-0 font-mono text-xs text-muted-foreground tabular">{periodLabel(play.period, game.format.periodCount)} {play.clockMs !== null ? formatClock(play.clockMs) : ''}</span>
               <span className="min-w-0 flex-1 truncate text-ink">{describePlay(play)}</span>
-              <span className="shrink-0 truncate text-muted">{teamName(play.seasonTeamId)}</span>
+              <span className="shrink-0 truncate text-muted-foreground">{teamName(play.seasonTeamId)}</span>
             </li>
-          ))}</ul> : <p className="px-5 py-6 text-muted">Plays appear here as they happen.</p>}
+          ))}</ul> : <p className="px-5 py-6 text-muted-foreground">Plays appear here as they happen.</p>}
         </section>
       </>}
     </div>
@@ -88,7 +88,7 @@ function Score({ side, align = 'start', href, lost }: { side: LiveSide; align?: 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', align === 'end' && 'items-end text-right')}>
       <span className="max-w-full truncate text-base font-semibold text-ink sm:text-lg">{href ? <Link href={href} className="hover:underline">{name}</Link> : name}</span>
-      <span className={cn('game-score tabular', lost ? 'text-muted' : 'text-ink')}>{side.score}</span>
+      <span className={cn('game-score tabular', lost ? 'text-muted-foreground' : 'text-ink')}>{side.score}</span>
       {side.inBonus && <span className="text-xs font-semibold text-loss">Bonus</span>}
     </div>
   )
@@ -101,13 +101,13 @@ function BestPlayer({ player }: { player: NonNullable<LiveGameState['bestPlayer'
     <section aria-labelledby="best-player" className="tile flex flex-wrap items-center gap-x-6 gap-y-4 p-5 lg:col-span-2">
       <span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-orange-wash text-orange-ink"><AwardIcon className="size-6" /></span>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <h2 id="best-player" className="text-[0.8125rem] font-semibold text-muted">Best player</h2>
-        <p className="truncate text-lg font-bold text-ink">{player.name}{player.jersey !== null && <span className="ml-2 font-mono text-sm font-normal text-muted">#{player.jersey}</span>}</p>
-        <p className="truncate text-sm text-muted">{player.teamName}</p>
+        <h2 id="best-player" className="text-[0.8125rem] font-semibold text-muted-foreground">Best player</h2>
+        <p className="truncate text-lg font-bold text-ink">{player.name}{player.jersey !== null && <span className="ml-2 font-mono text-sm font-normal text-muted-foreground">#{player.jersey}</span>}</p>
+        <p className="truncate text-sm text-muted-foreground">{player.teamName}</p>
       </div>
       <dl className="flex gap-5">{stats.map(([label, value]) => (
         <div key={label} className="flex flex-col-reverse items-center gap-0.5">
-          <dt className="text-xs font-semibold text-muted">{label}</dt>
+          <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
           <dd className="text-xl font-extrabold tabular text-ink">{value}</dd>
         </div>
       ))}</dl>
@@ -121,14 +121,14 @@ function BoxScore({ side, bestRosterId }: { side: LiveSide; bestRosterId?: strin
       <h2 className="section-title px-5">{side.name}</h2>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[28rem] text-sm">
-          <thead><tr className="border-b border-line text-xs text-muted">
+          <thead><tr className="border-b border-line text-xs text-muted-foreground">
             <th scope="col" className="py-2 pl-5 text-left font-semibold">Player</th>
             {['PTS', 'REB', 'AST', 'STL', 'BLK', 'TO', 'PF'].map((label) => <th key={label} scope="col" className="w-11 py-2 text-right font-semibold last:pr-5">{label}</th>)}
           </tr></thead>
           <tbody className="divide-y divide-line">{side.players.map((player) => (
             <tr key={player.rosterId}>
-              <td className="max-w-0 truncate py-2 pl-5 text-ink"><span className="mr-2 font-mono text-xs text-muted">{player.jersey ?? '–'}</span>{player.name}{player.rosterId === bestRosterId && <><AwardIcon aria-hidden="true" className="ml-1.5 inline size-3.5 align-[-2px] text-orange" /><span className="sr-only"> (best player)</span></>}</td>
-              {[player.points, player.rebounds, player.assists, player.steals, player.blocks, player.turnovers, player.fouls].map((value, index) => <td key={index} className={cn('py-2 text-right tabular last:pr-5', index === 0 ? 'font-semibold text-ink' : 'text-muted')}>{value}</td>)}
+              <td className="max-w-0 truncate py-2 pl-5 text-ink"><span className="mr-2 font-mono text-xs text-muted-foreground">{player.jersey ?? '–'}</span>{player.name}{player.rosterId === bestRosterId && <><AwardIcon aria-hidden="true" className="ml-1.5 inline size-3.5 align-[-2px] text-orange" /><span className="sr-only"> (best player)</span></>}</td>
+              {[player.points, player.rebounds, player.assists, player.steals, player.blocks, player.turnovers, player.fouls].map((value, index) => <td key={index} className={cn('py-2 text-right tabular last:pr-5', index === 0 ? 'font-semibold text-ink' : 'text-muted-foreground')}>{value}</td>)}
             </tr>
           ))}</tbody>
         </table>

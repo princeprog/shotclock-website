@@ -22,11 +22,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 }
 
 function LatestResult({ game, timeZone, league, season }: { game?: Game; timeZone: Zone; league: string; season: string }) {
-  if (!game) return <p className="mt-3 text-muted">No final scores yet. Results appear here as soon as they’re recorded.</p>
+  if (!game) return <p className="mt-3 text-muted-foreground">No final scores yet. Results appear here as soon as they’re recorded.</p>
   const homeWon = (game.home.score ?? 0) > (game.away.score ?? 0)
   // Final results always have both teams.
   const line = (side: Game['home'], won: boolean) => (
-    <Link href={teamHref(league, season, side.id!)} data-team={side.teamId} className={cn('-mx-2 flex items-center gap-2 rounded-lg px-2 py-1 text-lg hover:underline', won ? 'font-extrabold text-ink' : 'text-muted')}>
+    <Link href={teamHref(league, season, side.id!)} data-team={side.teamId} className={cn('-mx-2 flex items-center gap-2 rounded-lg px-2 py-1 text-lg hover:underline', won ? 'font-extrabold text-ink' : 'text-muted-foreground')}>
       <span className="truncate">{side.name}</span><FollowMark teamId={side.teamId} />
       <span className="ml-auto pl-4 text-[1.375rem] tabular">{side.score}</span>
     </Link>
@@ -34,7 +34,7 @@ function LatestResult({ game, timeZone, league, season }: { game?: Game; timeZon
   return (
     <>
       <div className="mt-3">{line(game.home, homeWon)}{line(game.away, !homeWon)}</div>
-      <p className="mt-3 text-sm text-muted">Final{game.forfeit && ' (forfeit)'}{game.scheduledAt && <> · <When iso={game.scheduledAt} timeZone={timeZone} show="day" /></>}{game.venue && <> · {game.venue.name}</>}</p>
+      <p className="mt-3 text-sm text-muted-foreground">Final{game.forfeit && ' (forfeit)'}{game.scheduledAt && <> · <When iso={game.scheduledAt} timeZone={timeZone} show="day" /></>}{game.venue && <> · {game.venue.name}</>}</p>
     </>
   )
 }
@@ -43,7 +43,7 @@ function LeaderTile({ value, label, leader }: { value: string; label: string; le
   return (
     <div className="stat-block p-3.5">
       <p className="text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] tabular">{value}</p>
-      <p className="mt-2 text-sm text-muted">{label}{leader && <> · <span className="text-ink">{leader.team.name}</span></>}</p>
+      <p className="mt-2 text-sm text-muted-foreground">{label}{leader && <> · <span className="text-ink">{leader.team.name}</span></>}</p>
     </div>
   )
 }
@@ -64,7 +64,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
       {live.length > 0 && <section aria-labelledby="live-now" className="tile overview-live p-5 sm:p-6">
         <h2 id="live-now" className="flex items-center gap-2 text-lg font-bold text-ink">Live now</h2>
         <ul className="mt-2 divide-y divide-line">{live.map((game) => <li key={game.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
-          <span className="min-w-0 font-semibold text-ink">{game.home.name} <span className="font-normal text-muted">vs</span> {game.away.name}</span>
+          <span className="min-w-0 font-semibold text-ink">{game.home.name} <span className="font-normal text-muted-foreground">vs</span> {game.away.name}</span>
           <span className="flex items-center gap-3"><LiveBadge href={gameHref(league.slug, season.slug, game.id)} /><Link href={gameHref(league.slug, season.slug, game.id)} className="text-sm font-semibold text-ink hover:underline">Watch live</Link></span>
         </li>)}</ul>
       </section>}
@@ -82,8 +82,8 @@ export default async function OverviewPage({ params, searchParams }: Props) {
         <TileHeader id="standings-tile" title={`${standings.division.name} standings`} href={seasonHref(league.slug, season.slug, 'standings', params2)} linkLabel="Full table" className="mb-2 px-5 sm:px-6" />
         {standings.rows.length
           ? <StandingsTable compact rows={standings.rows} league={league.slug} season={season.slug} caption={`${standings.division.name} standings`} />
-          : <p className="px-6 text-muted">No teams yet.</p>}
-        {!standings.hasResults && standings.rows.length > 0 && <p className="mt-3 px-5 text-sm text-muted sm:px-6">Rankings update after the first final score.</p>}
+          : <p className="px-6 text-muted-foreground">No teams yet.</p>}
+        {!standings.hasResults && standings.rows.length > 0 && <p className="mt-3 px-5 text-sm text-muted-foreground sm:px-6">Rankings update after the first final score.</p>}
       </section>
       <section aria-labelledby="leaders" className="tile p-5 sm:p-6">
         <TileHeader id="leaders" title="Team leaders" href={seasonHref(league.slug, season.slug, 'stats', params2)} linkLabel="Team stats" />
@@ -93,7 +93,7 @@ export default async function OverviewPage({ params, searchParams }: Props) {
             <LeaderTile value={formatAverage(defense?.value ?? null)} label="Allowed per game" leader={defense} />
             <LeaderTile value={winStreak ? String(winStreak.value) : '–'} label="Win streak" leader={winStreak} />
           </div>
-        ) : <p className="mt-3 text-muted">Leaders appear after the first final score.</p>}
+        ) : <p className="mt-3 text-muted-foreground">Leaders appear after the first final score.</p>}
       </section>
     </div>
   )

@@ -5,8 +5,6 @@ import { SiteFooter } from '@/components/site-footer'
 import { SiteHeader } from '@/components/site-header'
 import { FollowStyles } from '@/components/follow'
 import { siteUrl } from '@/lib/site'
-
-
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: 'Shotclock leagues: schedules, results and standings', template: '%s · Shotclock' },
@@ -17,7 +15,7 @@ export const metadata: Metadata = {
   },
 }
 
-export const viewport: Viewport = { themeColor: '#f6f5f0' }
+export const viewport: Viewport = { themeColor: '#ffffff' }
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   // Render per request so every page carries the proxy's CSP nonce; API data is still cached.
