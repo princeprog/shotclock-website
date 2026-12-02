@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AwardIcon } from 'lucide-react'
 import type { LiveGameState, LiveSide } from '@/lib/api'
-import { clockRemaining, describePlay, formatClock, periodLabel } from '@/lib/live'
+import { clockRemaining, describePlay, formatClock, periodLabel, scoreboardTotals } from '@/lib/live'
 import { When } from '@/components/when'
 import { cn } from '@/lib/utils'
 
@@ -46,12 +46,13 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
     return () => clearInterval(timer)
   }, [running])
 
+  const scores = scoreboardTotals(game)
   const plays = game.plays.filter((play) => !play.voided && play.kind !== 'period_end')
   const teamName = (id: string | null) => id === game.home.seasonTeamId ? game.home.name : game.away.name
   return (
     <div className="space-y-3.5">
       <section aria-label="Scoreboard" className="match-board grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-5 sm:p-7">
-        <Score side={game.home} href={game.home.seasonTeamId ? teamHrefs[game.home.seasonTeamId] : undefined} lost={game.status === 'completed' && game.home.score < game.away.score} />
+        <Score side={game.home} score={scores.home} href={game.home.seasonTeamId ? teamHrefs[game.home.seasonTeamId] : undefined} lost={game.status === 'completed' && scores.home < scores.away} />
         <div className="flex flex-col items-center gap-1.5 text-center">
           {game.status === 'live' ? <>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-loss px-2.5 py-0.5 text-xs font-bold text-white"><span aria-hidden="true" className="size-1.5 rounded-full bg-white" />LIVE</span>
@@ -60,7 +61,7 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
           </> : game.status === 'completed' ? <span className="rounded-full bg-wash px-3 py-1 text-xs font-bold text-ink">Final</span>
             : <span className="text-sm text-muted-foreground">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={game.timeZone} /> : 'Time to be set'}</span>}
         </div>
-        <Score side={game.away} align="end" href={game.away.seasonTeamId ? teamHrefs[game.away.seasonTeamId] : undefined} lost={game.status === 'completed' && game.away.score < game.home.score} />
+        <Score side={game.away} score={scores.away} align="end" href={game.away.seasonTeamId ? teamHrefs[game.away.seasonTeamId] : undefined} lost={game.status === 'completed' && scores.away < scores.home} />
       </section>
       {game.status === 'scheduled' ? <p className="tile px-5 py-8 text-center text-muted-foreground">This game hasn’t started. The live score and player stats appear here when it begins.</p> : <>
         <div className="grid gap-3.5 lg:grid-cols-2">
@@ -83,12 +84,12 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
   )
 }
 
-function Score({ side, align = 'start', href, lost }: { side: LiveSide; align?: 'start' | 'end'; href?: string; lost: boolean }) {
+function Score({ side, score, align = 'start', href, lost }: { side: LiveSide; score: number; align?: 'start' | 'end'; href?: string; lost: boolean }) {
   const name = <span className="truncate">{side.name}</span>
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', align === 'end' && 'items-end text-right')}>
       <span className="max-w-full truncate text-base font-semibold text-ink sm:text-lg">{href ? <Link href={href} className="hover:underline">{name}</Link> : name}</span>
-      <span className={cn('game-score tabular', lost ? 'text-muted-foreground' : 'text-ink')}>{side.score}</span>
+      <span className={cn('game-score tabular', lost ? 'text-muted-foreground' : 'text-ink')}>{score}</span>
       {side.inBonus && <span className="text-xs font-semibold text-loss">Bonus</span>}
     </div>
   )
