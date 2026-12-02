@@ -1,39 +1,25 @@
 'use client'
 
-import Image from 'next/image'
 import Link from 'next/link'
 import { useState, type ReactNode } from 'react'
-import { ArrowUpRight, CalendarDays, ListOrdered, Trophy } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { ArrowUpRight } from 'lucide-react'
 import { When } from '@/components/when'
 import { seasonHref } from '@/lib/routes'
 import type { DirectoryLeague, Game, StandingRow } from '@/lib/api'
-import outdoor from '@/assets/landing/outdoor.webp'
-import huddle from '@/assets/landing/huddle.webp'
-import gym from '@/assets/landing/hero-day.webp'
+import { Button } from '@/components/ui/button'
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverHeader,
+  PopoverTitle,
+  PopoverDescription,
+} from '@/components/ui/popover'
 
 const views = [
-  {
-    title: 'Game results',
-    text: 'Final scores from the scorer’s table.',
-    icon: Trophy,
-    image: outdoor,
-    alt: 'Evening light across an outdoor basketball court.',
-  },
-  {
-    title: 'Division standings',
-    text: 'The table after the latest games.',
-    icon: ListOrdered,
-    image: huddle,
-    alt: 'A team gathers around its coach.',
-  },
-  {
-    title: 'Upcoming games',
-    text: 'Tip-off times and venues for your team.',
-    icon: CalendarDays,
-    image: gym,
-    alt: 'A player rises toward the basket.',
-  },
+  { title: 'Game results', label: 'Results' },
+  { title: 'Division standings', label: 'Standings' },
+  { title: 'Upcoming games', label: 'Schedule' },
 ] as const
 
 type PreviewProps = {
@@ -118,27 +104,49 @@ export function SeasonPreview({
   }
 
   return (
-    <div className="hero-preview">
-      <div className="preview-window" id="season-preview">
-        <div className="preview-photo">
-          <Image
-            src={selected.image}
-            alt={selected.alt}
-            fill
-            preload={index === 0}
-            sizes="(max-width: 640px) 95vw, 530px"
-            quality={85}
-            className="object-cover"
-          />
+    <Popover>
+      <PopoverTrigger asChild>
+        <Button
+          variant="secondary"
+          size="sm"
+          aria-label={league ? `Preview ${league.name}` : 'Preview a season'}
+          className="season-pill"
+        >
+          <span aria-hidden="true" className="size-2 rounded-full bg-current" />
+          <span className="truncate">{league ? `Preview ${league.name}` : 'Explore the season preview'}</span>
+        </Button>
+      </PopoverTrigger>
+      <PopoverContent
+        aria-labelledby="preview-title"
+        align="center"
+        sideOffset={8}
+        collisionPadding={12}
+        className="season-popover"
+      >
+        <PopoverHeader>
+          <PopoverTitle id="preview-title">{league?.name ?? 'Season preview'}</PopoverTitle>
+          {league && (
+            <PopoverDescription>{[league.season.name, division].filter(Boolean).join(' · ')}</PopoverDescription>
+          )}
+        </PopoverHeader>
+        <div className="preview-switcher" role="group" aria-label="Choose season preview">
+          {views.map((view, i) => (
+            <button
+              key={view.label}
+              type="button"
+              aria-pressed={index === i}
+              aria-controls="season-preview"
+              onClick={() => setIndex(i)}
+            >
+              {view.label}
+            </button>
+          ))}
         </div>
-        <div className="preview-sheet">
-          <div className="preview-meta">
-            <Badge variant="secondary">{selected.title}</Badge>
-            {division && <span>{division}</span>}
+        <div className="preview-sheet" id="season-preview">
+          <div aria-live="polite" aria-atomic="true">
+            <h3>{selected.title}</h3>
+            {content}
           </div>
-          <h2>{league?.name ?? 'League preview'}</h2>
-          {league && <p className="preview-season">{league.season.name}</p>}
-          {content}
           <Link className="inline-action" href={href}>
             {league
               ? index === 1
@@ -146,33 +154,11 @@ export function SeasonPreview({
                 : index === 0
                   ? 'All results'
                   : 'View schedule'
-              : 'Explore leagues'}{' '}
+              : 'Explore leagues'}
             <ArrowUpRight size={15} />
           </Link>
         </div>
-      </div>
-      <div className="preview-choices" role="group" aria-label="Choose season preview">
-        {views.map((view, i) => (
-          <button
-            key={view.title}
-            type="button"
-            aria-pressed={index === i}
-            aria-controls="season-preview"
-            onPointerEnter={(event) => {
-              if (event.pointerType === 'mouse') setIndex(i)
-            }}
-            onClick={() => setIndex(i)}
-          >
-            <span className="choice-icon">
-              <view.icon size={17} />
-            </span>
-            <span>
-              <strong>{view.title}</strong>
-              <small>{view.text}</small>
-            </span>
-          </button>
-        ))}
-      </div>
-    </div>
+      </PopoverContent>
+    </Popover>
   )
 }

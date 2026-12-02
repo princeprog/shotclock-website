@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button'
 import { LeagueSearch } from '@/components/league-search'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { LeagueShowcase } from '@/components/landing/league-showcase'
+import { CourtsideGallery } from '@/components/landing/courtside-gallery'
 import { SeasonPreview } from '@/components/landing/season-preview'
 import { Faq1 } from '@/components/faq1'
 
@@ -33,37 +34,40 @@ export default async function LandingPage() {
 
   return (
     <main>
-      <section className="wrap landing-hero">
-        <div className="hero-intro">
-          <h1>
-            A home for your
+      <section className="landing-hero" aria-labelledby="hero-heading">
+        <div className="wrap hero-intro">
+          <SeasonPreview
+            league={league}
+            result={result}
+            fixture={fixture}
+            directoryAvailable={!!directory}
+            gamesAvailable={!league?.divisionCount || !!games}
+            standingsAvailable={!league?.divisionCount || !!standings}
+            leaders={
+              standings?.rows.slice(0, 3).map(({ rank, team, wins, losses }) => ({ rank, team, wins, losses })) ?? []
+            }
+            division={standings?.division.name}
+          />
+          <h1 id="hero-heading">
+            A home for
             <br />
-            basketball league.
+            your basketball league.
           </h1>
           <p>Schedules, scores and standings for the people who play, run and follow local basketball.</p>
           <div className="hero-actions">
-            <Button asChild size="lg">
-              <Link href="/leagues">
-                Find a league <ArrowRight data-icon="inline-end" />
-              </Link>
+            <Button asChild variant="secondary" className="rounded-full">
+              <a href={signupUrl}>
+                Run a league <ArrowUpRight data-icon="inline-end" />
+              </a>
             </Button>
-            <Button asChild size="lg" variant="outline">
-              <a href={signupUrl}>Run a league</a>
+            <Button asChild className="rounded-full">
+              <Link href="/leagues">
+                Find a league <ArrowUpRight data-icon="inline-end" />
+              </Link>
             </Button>
           </div>
         </div>
-        <SeasonPreview
-          league={league}
-          result={result}
-          fixture={fixture}
-          directoryAvailable={!!directory}
-          gamesAvailable={!league?.divisionCount || !!games}
-          standingsAvailable={!league?.divisionCount || !!standings}
-          leaders={
-            standings?.rows.slice(0, 3).map(({ rank, team, wins, losses }) => ({ rank, team, wins, losses })) ?? []
-          }
-          division={standings?.division.name}
-        />
+        <CourtsideGallery teams={standings?.rows.map(({ team }) => team) ?? []} />
       </section>
       <section id="for-families" className="league-band">
         <div className="wrap landing-section">

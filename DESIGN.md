@@ -1,12 +1,12 @@
 # Public website design
 
-Shotclock’s public website uses shadcn/ui (Radix Nova) and locally hosted Geist. Shared controls live in `components/ui`. The website uses white surfaces, fine neutral borders and dark type. Orange identifies the Shotclock mark and the selected season preview.
+Shotclock’s public website uses shadcn/ui (Radix Nova) and locally hosted Geist. Shared controls live in `components/ui`. The website uses white surfaces, fine neutral borders and dark type. Orange identifies the Shotclock mark.
 
 ## Landing page
 
-The layout adapts three free Shadcnblocks designs.
+The layout adapts three Shadcnblocks designs.
 
-- The headline and wide preview follow [Hero 45](https://www.shadcnblocks.com/block/hero45). The three controls switch the court photo and the corresponding results, standings or schedule from the first published league. Visitors can select a view with a pointer, touch or keyboard.
+- The landing hero adapts the public [Hero 230 preview](https://www.shadcnblocks.com/block/hero230). Its season pill opens results, standings and fixtures. The monochrome band lists teams from the featured division, or league features when there are no teams. The swipeable photo strip has a shared motion control for both rows and starts stationary when reduced motion is enabled.
 - The organizer tools follow [Feature 13](https://www.shadcnblocks.com/block/feature13). Each card pairs a task with an image and a short description that links to organizer registration.
 - Frequently asked questions use the [FAQ 1](https://www.shadcnblocks.com/block/faq1) registry block and its Radix single-open accordion.
 
