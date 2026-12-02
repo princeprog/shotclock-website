@@ -18,9 +18,9 @@ export function Courtside() {
   const frame = frames[index]
   return <figure className="courtside">
     <div className="court-photo"><Image key={frame.name} src={frame.image} alt={frame.alt} fill preload={index === 0} sizes="(max-width: 700px) 100vw, 55vw" quality={85} style={{ objectFit: 'cover', objectPosition: frame.position }} /></div>
-    <figcaption><span className="frame-count">0{index + 1} / 03</span><span className="frame-name" aria-live="polite">{frame.name}</span>
-      <button type="button" aria-label="Previous courtside photo" onClick={() => setIndex((index + 2) % 3)}><ArrowLeft /></button>
-      <button type="button" aria-label="Next courtside photo" onClick={() => setIndex((index + 1) % 3)}><ArrowRight /></button>
+    <figcaption><span className="frame-count">{String(index + 1).padStart(2, '0')} / {String(frames.length).padStart(2, '0')}</span><span className="frame-name" aria-live="polite">{frame.name}</span>
+      <button type="button" aria-label="Previous courtside photo" onClick={() => setIndex((index + frames.length - 1) % frames.length)}><ArrowLeft /></button>
+      <button type="button" aria-label="Next courtside photo" onClick={() => setIndex((index + 1) % frames.length)}><ArrowRight /></button>
     </figcaption>
   </figure>
 }

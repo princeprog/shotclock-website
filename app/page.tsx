@@ -1,10 +1,11 @@
 import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Search } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { getDirectory, getUpcoming } from '@/lib/api'
 import { Courtside } from '@/components/landing/courtside'
 import { HowItWorks } from '@/components/landing/how-it-works'
 import { LeagueShowcase } from '@/components/landing/league-showcase'
+import { LeagueSearch } from '@/components/league-search'
 import { When } from '@/components/when'
 import { seasonHref } from '@/lib/routes'
 import { signupUrl } from '@/lib/site'
@@ -33,7 +34,7 @@ export default async function LandingPage() {
     </section>
     <section className="finder-band" id="for-families"><div className="wrap finder-inner">
       <div><h2>Find your team.</h2><p>Search by league, team or city.</p></div>
-      <form action="/leagues" role="search"><label htmlFor="cover-search" className="sr-only">League, team or city</label><Search aria-hidden="true" /><input id="cover-search" name="q" type="search" maxLength={80} placeholder="League, team or city" /><button aria-label="Search leagues"><ArrowRight /></button></form>
+      <LeagueSearch />
     </div></section>
     <section className="wrap feature-section">
       <div className="section-line"><h2>Around the leagues</h2><Link href="/leagues" className="text-action">Full directory <ArrowUpRight /></Link></div>

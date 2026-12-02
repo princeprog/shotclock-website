@@ -23,13 +23,13 @@ export default async function TeamsPage({ params, searchParams }: Props) {
   if (!teams.length) return <EmptyState title="No teams yet">Teams appear here once they register for this division.</EmptyState>
   return (
     <div className="space-y-3.5">
-      <div className="tile p-5 sm:p-6">
+      <div className="teams-intro">
         <TileHeader title={`${current.name} teams`} />
         <p className="mt-1 text-[0.9375rem]">Follow your team with the star to see its games first and spot it in every table on this device.</p>
       </div>
-      <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="team-list">
         {teams.map((team) => (
-          <li key={team.id} data-team={team.teamId} className="tile flex items-center gap-3.5 p-4">
+          <li key={team.id} data-team={team.teamId} className="team-row flex items-center gap-3.5">
             <TeamBadge name={team.name} abbreviation={team.abbreviation} size="lg" />
             <div className="min-w-0 flex-1">
               <Link href={teamHref(league.slug, season.slug, team.id)} className="block truncate text-[1.0625rem] font-bold text-ink hover:underline">{team.name}</Link>

@@ -73,7 +73,7 @@ export function FollowButton({ teamId, teamName, compact = false }: { teamId: st
       onClick={() => setTeam(active ? null : teamId)}
       className={cn(
         'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg text-sm font-semibold transition-[background-color,color,transform] duration-200 ease-out active:scale-95',
-        compact ? 'size-10' : 'h-10 px-3.5',
+        compact ? 'size-11' : 'h-11 px-3.5',
         active ? 'bg-orange text-ink hover:bg-orange-hover' : compact ? 'text-muted hover:bg-wash hover:text-ink' : 'border border-line-strong bg-surface text-ink hover:border-ink',
       )}
     >

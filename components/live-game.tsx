@@ -50,11 +50,11 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
   const teamName = (id: string | null) => id === game.home.seasonTeamId ? game.home.name : game.away.name
   return (
     <div className="space-y-3.5">
-      <section aria-label="Scoreboard" className="tile grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-5 sm:p-7">
+      <section aria-label="Scoreboard" className="match-board grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 p-5 sm:p-7">
         <Score side={game.home} href={game.home.seasonTeamId ? teamHrefs[game.home.seasonTeamId] : undefined} lost={game.status === 'completed' && game.home.score < game.away.score} />
         <div className="flex flex-col items-center gap-1.5 text-center">
           {game.status === 'live' ? <>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-loss px-2.5 py-0.5 text-xs font-bold text-white"><span aria-hidden="true" className="size-1.5 animate-pulse rounded-full bg-white" />LIVE</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-loss px-2.5 py-0.5 text-xs font-bold text-white"><span aria-hidden="true" className="size-1.5 rounded-full bg-white" />LIVE</span>
             <span className="text-sm font-semibold text-muted">{periodLabel(game.period, game.format.periodCount)}</span>
             <span className="font-mono text-3xl font-bold tabular text-ink sm:text-4xl">{formatClock(remaining)}</span>
           </> : game.status === 'completed' ? <span className="rounded-full bg-wash px-3 py-1 text-xs font-bold text-ink">Final</span>
@@ -69,7 +69,7 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
           <BoxScore side={game.away} bestRosterId={game.bestPlayer?.rosterId} />
         </div>
         <section aria-labelledby="plays" className="tile overflow-hidden pt-4">
-          <h2 id="plays" className="px-5 text-[0.8125rem] font-semibold text-muted">{game.status === 'live' ? 'Latest plays' : 'Last plays'}</h2>
+          <h2 id="plays" className="section-title px-5">{game.status === 'live' ? 'Latest plays' : 'Last plays'}</h2>
           {plays.length ? <ul className="mt-1 divide-y divide-line">{plays.slice(0, 15).map((play) => (
             <li key={play.id} className="flex items-center gap-4 px-5 py-2.5 text-sm">
               <span className="w-20 shrink-0 font-mono text-xs text-muted tabular">{periodLabel(play.period, game.format.periodCount)} {play.clockMs !== null ? formatClock(play.clockMs) : ''}</span>
@@ -88,7 +88,7 @@ function Score({ side, align = 'start', href, lost }: { side: LiveSide; align?: 
   return (
     <div className={cn('flex min-w-0 flex-col gap-1', align === 'end' && 'items-end text-right')}>
       <span className="max-w-full truncate text-base font-semibold text-ink sm:text-lg">{href ? <Link href={href} className="hover:underline">{name}</Link> : name}</span>
-      <span className={cn('text-5xl font-extrabold tabular sm:text-6xl', lost ? 'text-muted' : 'text-ink')}>{side.score}</span>
+      <span className={cn('game-score tabular', lost ? 'text-muted' : 'text-ink')}>{side.score}</span>
       {side.inBonus && <span className="text-xs font-semibold text-loss">Bonus</span>}
     </div>
   )
@@ -118,7 +118,7 @@ function BestPlayer({ player }: { player: NonNullable<LiveGameState['bestPlayer'
 function BoxScore({ side, bestRosterId }: { side: LiveSide; bestRosterId?: string }) {
   return (
     <section aria-label={`${side.name} box score`} className="tile overflow-hidden pt-4">
-      <h2 className="px-5 font-semibold text-ink">{side.name}</h2>
+      <h2 className="section-title px-5">{side.name}</h2>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full min-w-[28rem] text-sm">
           <thead><tr className="border-b border-line text-xs text-muted">
@@ -136,4 +136,3 @@ function BoxScore({ side, bestRosterId }: { side: LiveSide; bestRosterId?: strin
     </section>
   )
 }
-

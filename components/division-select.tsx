@@ -23,7 +23,7 @@ export function DivisionSelect({ divisions, defaultDivision }: { divisions: Divi
     <div className="relative">
       <label htmlFor="division-select" className="sr-only">Division</label>
       <select id="division-select" value={value} onChange={(event) => change(event.target.value)}
-        className="h-9 max-w-[14rem] appearance-none truncate rounded-[10px] bg-surface pr-9 pl-3 text-[0.9375rem] font-semibold text-ink hover:bg-wash">
+        className="h-11 max-w-full appearance-none truncate rounded-sm bg-surface pr-9 pl-3 text-[0.9375rem] font-semibold text-ink hover:bg-wash">
         {divisions.map((division) => {
           const ages = divisionAges(division.minAge, division.maxAge)
           return <option key={division.id} value={division.id}>{division.name}{ages ? ` (${ages})` : ''}</option>

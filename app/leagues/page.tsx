@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { ArrowRightIcon, SearchIcon } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import { getDirectory, getUpcoming, type DirectoryLeague, type UpcomingGame } from '@/lib/api'
+import { LeagueSearch } from '@/components/league-search'
 import { EmptyState } from '@/components/empty-state'
 import { FollowMark } from '@/components/follow-mark'
 import { FollowedNextGame } from '@/components/followed-next-game'
@@ -19,20 +20,15 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return typeof q === 'string' && q.trim() ? { title: `Search: ${q.trim()}`, robots: { index: false } } : { title: 'Find your league' }
 }
 
-function LeagueTile({ league }: { league: DirectoryLeague }) {
+function LeagueRow({ league }: { league: DirectoryLeague }) {
+  const { season, teamCount, divisionCount } = league
   return (
-    <li className="group tile relative flex flex-col p-5 transition-shadow hover:shadow-[0_6px_20px_rgb(17_17_17/0.07)]">
-      <div className="flex items-start justify-between gap-3">
-        <h3 className="text-lg leading-snug font-extrabold text-ink">
-          <Link href={seasonHref(league.slug, league.season.slug)} className="after:absolute after:inset-0 after:rounded-[18px]">{league.name}</Link>
-        </h3>
-        <StatusPill status={league.season.status} className="shrink-0" />
-      </div>
-      <p className="mt-1 text-sm text-muted">{[league.location, league.organization].filter(Boolean).join(' · ')}</p>
-      <p className="mt-4 text-[0.9375rem] font-semibold text-ink">{league.season.name}</p>
-      <p className="mt-0.5 text-sm text-muted tabular">{league.teamCount} {league.teamCount === 1 ? 'team' : 'teams'} · {league.divisionCount} {league.divisionCount === 1 ? 'division' : 'divisions'}</p>
-      <p className="mt-auto flex items-center justify-end pt-4 text-sm">
-        <span className="inline-flex items-center gap-1 font-semibold text-ink">View<ArrowRightIcon aria-hidden="true" className="size-4 transition-transform group-hover:translate-x-0.5" /></span></p>
+    <li>
+      <Link className="directory-row" href={seasonHref(league.slug, season.slug)}>
+        <div><h3>{league.name}</h3><p>{[league.location, league.organization].filter(Boolean).join(' · ')}</p></div>
+        <div><strong>{season.name}</strong><p>{teamCount} {teamCount === 1 ? 'team' : 'teams'} · {divisionCount} {divisionCount === 1 ? 'division' : 'divisions'}</p></div>
+        <StatusPill status={season.status} /><ArrowUpRight aria-hidden="true" />
+      </Link>
     </li>
   )
 }
@@ -63,21 +59,14 @@ export default async function DirectoryPage({ searchParams }: Props) {
   const [directory, upcoming] = await Promise.all([getDirectory(q || undefined, page), !q && page === 1 ? getUpcoming(8) : Promise.resolve([])])
   const pageHref = (target: number) => `/leagues?${new URLSearchParams({ ...(q ? { q } : {}), ...(target > 1 ? { page: String(target) } : {}) })}`
   return (
-    <main className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="tile mt-4 grid gap-6 p-6 sm:mt-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,28rem)] lg:items-end">
-        <div>
-          <h1 className="text-[2.5rem] leading-[1.02] font-extrabold tracking-[-0.035em] text-ink sm:text-6xl">Find your league</h1>
-          <p className="mt-4 max-w-xl text-lg text-muted">Game times, final scores and standings, published by your league organizers.</p>
+    <main className="directory">
+      <header className="directory-head">
+        <div className="wrap directory-intro">
+          <h1 className="directory-title">League<br /><em>directory.</em></h1>
+          <div><p>Find local teams, game times and results published by your league.</p><LeagueSearch query={q} /></div>
         </div>
-        <form action="/leagues" role="search" className="flex gap-2">
-          <label htmlFor="league-search" className="sr-only">Search leagues or teams</label>
-          <div className="relative flex-1">
-            <SearchIcon aria-hidden="true" className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-muted" />
-            <input id="league-search" name="q" type="search" defaultValue={q} maxLength={80} placeholder="League, team or city" className="h-13 w-full rounded-xl bg-wash pr-4 pl-12 text-base text-ink placeholder:text-muted" />
-          </div>
-          <button type="submit" className="h-13 rounded-xl bg-ink px-5 text-base font-bold text-white transition-colors hover:bg-black">Search</button>
-        </form>
-      </section>
+      </header>
+      <div className="wrap directory-body">
 
       <FollowedNextGame games={upcoming} />
 
@@ -95,7 +84,7 @@ export default async function DirectoryPage({ searchParams }: Props) {
         {directory.items.length ? (
           <>
             <p className="mb-4 text-sm text-muted">{directory.total} {directory.total === 1 ? 'league' : 'leagues'}</p>
-            <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">{directory.items.map((league) => <LeagueTile key={league.slug} league={league} />)}</ul>
+            <ul className="directory-list">{directory.items.map((league) => <LeagueRow key={league.slug} league={league} />)}</ul>
             {directory.totalPages > 1 && (
               <nav aria-label="Pages" className="mt-8 flex items-center justify-between gap-4 text-sm">
                 {page > 1 ? <Link href={pageHref(page - 1)} className="rounded-xl bg-surface px-4 py-2.5 font-semibold hover:bg-wash">Previous</Link> : <span />}
@@ -112,6 +101,7 @@ export default async function DirectoryPage({ searchParams }: Props) {
           </EmptyState>
         )}
       </section>
+      </div>
     </main>
   )
 }

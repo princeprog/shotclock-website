@@ -3,6 +3,7 @@
 @import "@fontsource/barlow-condensed/latin-800.css";
 @import "@fontsource/barlow-condensed/latin-800-italic.css";
 @import "@fontsource-variable/inter-tight";
+@import "./league.css";
 
 @theme inline {
   --font-sans: 'Inter Tight Variable', ui-sans-serif, system-ui, sans-serif;
@@ -99,4 +100,3 @@
     display: none;
   }
 }
-

@@ -47,7 +47,7 @@ function SortHeader({ id, sort, href, children }: { id: Sort; sort: Sort; href: 
 
 function LeaderTile({ label, leader, value, league, season }: { label: string; leader: Leader; value: string; league: string; season: string }) {
   return (
-    <div className="rounded-xl bg-wash p-4">
+    <div className="stat-block p-4">
       <p className="text-sm text-muted">{label}</p>
       <p className="mt-1.5 text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] tabular">{leader ? value : '–'}</p>
       {leader && <Link href={teamHref(league, season, leader.team.id)} className="mt-2 flex items-center gap-2 text-sm font-semibold hover:underline"><TeamBadge name={leader.team.name} abbreviation={leader.team.abbreviation} size="sm" /><span className="truncate">{leader.team.name}</span></Link>}

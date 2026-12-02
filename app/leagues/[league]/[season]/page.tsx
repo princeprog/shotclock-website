@@ -41,7 +41,7 @@ function LatestResult({ game, timeZone, league, season }: { game?: Game; timeZon
 
 function LeaderTile({ value, label, leader }: { value: string; label: string; leader: Leader }) {
   return (
-    <div className="rounded-xl bg-wash p-3.5">
+    <div className="stat-block p-3.5">
       <p className="text-[1.75rem] leading-none font-extrabold tracking-[-0.03em] tabular">{value}</p>
       <p className="mt-2 text-sm text-muted">{label}{leader && <> · <span className="text-ink">{leader.team.name}</span></>}</p>
     </div>
@@ -56,36 +56,36 @@ export default async function OverviewPage({ params, searchParams }: Props) {
   const upcoming = games.games.filter((game) => game.status === 'scheduled' && game.scheduledAt && Date.parse(game.scheduledAt) >= now)
   const recent = games.games.filter((game) => game.status === 'completed').reverse()
   const live = games.games.filter((game) => game.status === 'live')
+  const featureResult = !upcoming.length && recent.length > 0
   const params2 = { division }
   const { offense, defense, winStreak } = stats.leaders
   return (
-    <div className="grid gap-3.5 lg:grid-cols-4">
-      {live.length > 0 && <section aria-labelledby="live-now" className="tile p-5 sm:p-6 lg:col-span-4">
+    <div className="overview-grid">
+      {live.length > 0 && <section aria-labelledby="live-now" className="tile overview-live p-5 sm:p-6">
         <h2 id="live-now" className="flex items-center gap-2 text-lg font-bold text-ink">Live now</h2>
         <ul className="mt-2 divide-y divide-line">{live.map((game) => <li key={game.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
           <span className="min-w-0 font-semibold text-ink">{game.home.name} <span className="font-normal text-muted">vs</span> {game.away.name}</span>
           <span className="flex items-center gap-3"><LiveBadge href={gameHref(league.slug, season.slug, game.id)} /><Link href={gameHref(league.slug, season.slug, game.id)} className="text-sm font-semibold text-ink hover:underline">Watch live</Link></span>
         </li>)}</ul>
       </section>}
-      <NextGame className="lg:col-span-2" games={upcoming.slice(0, 50)} timeZone={league.timeZone} league={league.slug} season={season.slug} />
-      <section aria-labelledby="latest" className="tile p-5 sm:p-6 lg:col-span-2">
+      {!featureResult && <NextGame games={upcoming.slice(0, 50)} timeZone={league.timeZone} league={league.slug} season={season.slug} />}
+      <section aria-labelledby="latest" className={cn('p-5 sm:p-6', featureResult ? 'featured-result' : 'tile')}>
         <TileHeader id="latest" title="Latest result" href={recent.length ? seasonHref(league.slug, season.slug, 'schedule', { ...params2, view: 'results' }) : undefined} linkLabel="All results" />
         <LatestResult game={recent[0]} timeZone={league.timeZone} league={league.slug} season={season.slug} />
+        {recent[0] && <Link className="result-link" href={gameHref(league.slug, season.slug, recent[0].id)}>Box score →</Link>}
       </section>
-      <section aria-labelledby="coming-up" className="tile overflow-hidden p-5 sm:p-6 lg:col-span-2">
+      {upcoming.length > 0 && <section aria-labelledby="coming-up" className="tile overflow-hidden p-5 sm:p-6">
         <TileHeader id="coming-up" title="Coming up" href={seasonHref(league.slug, season.slug, 'schedule', params2)} linkLabel="Schedule" />
-        {upcoming.length
-          ? <ul className="mt-2">{upcoming.slice(0, 5).map((game) => <MatchRow key={game.id} game={game} timeZone={league.timeZone} href={seasonHref(league.slug, season.slug, 'schedule', params2)} />)}</ul>
-          : <p className="mt-3 text-muted">No upcoming games are scheduled.</p>}
-      </section>
-      <section aria-labelledby="standings-tile" className="tile overflow-hidden py-5 sm:py-6 lg:col-span-2 lg:row-span-2">
+        <ul className="mt-2">{upcoming.slice(0, 5).map((game) => <MatchRow key={game.id} game={game} timeZone={league.timeZone} href={seasonHref(league.slug, season.slug, 'schedule', params2)} />)}</ul>
+      </section>}
+      <section aria-labelledby="standings-tile" className="tile overflow-hidden py-5 sm:py-6 overview-standings">
         <TileHeader id="standings-tile" title={`${standings.division.name} standings`} href={seasonHref(league.slug, season.slug, 'standings', params2)} linkLabel="Full table" className="mb-2 px-5 sm:px-6" />
         {standings.rows.length
           ? <StandingsTable compact rows={standings.rows} league={league.slug} season={season.slug} caption={`${standings.division.name} standings`} />
           : <p className="px-6 text-muted">No teams yet.</p>}
         {!standings.hasResults && standings.rows.length > 0 && <p className="mt-3 px-5 text-sm text-muted sm:px-6">Rankings update after the first final score.</p>}
       </section>
-      <section aria-labelledby="leaders" className="tile p-5 sm:p-6 lg:col-span-2">
+      <section aria-labelledby="leaders" className="tile p-5 sm:p-6">
         <TileHeader id="leaders" title="Team leaders" href={seasonHref(league.slug, season.slug, 'stats', params2)} linkLabel="Team stats" />
         {stats.hasResults ? (
           <div className="mt-3 grid gap-2.5 sm:grid-cols-3">

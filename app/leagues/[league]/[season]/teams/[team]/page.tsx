@@ -44,18 +44,18 @@ export default async function TeamPage({ params }: Props) {
       <Link href={seasonHref(league.slug, season.slug, 'teams', { division: division.id })} className="inline-flex items-center gap-1.5 text-sm font-semibold text-orange-ink hover:underline">
         <ArrowLeftIcon aria-hidden="true" className="size-4" />All {division.name} teams
       </Link>
-      <section className="tile flex flex-wrap items-center gap-4 p-5 sm:p-6">
+      <section className="team-heading flex flex-wrap items-center gap-4 p-5 sm:p-6">
         <TeamBadge name={team.name} abbreviation={team.abbreviation} size="lg" />
         <div className="min-w-0 flex-1">
-          <h2 className="text-2xl font-extrabold text-ink sm:text-[2rem]">{team.name}</h2>
+          <h2 className="section-title">{team.name}</h2>
           <p className="mt-1 text-muted">{division.name}{ranked && <> · {ordinal(standing.rank)} of {division.teamCount}</>}</p>
         </div>
         {stats.lastFive.length > 0 && <div className="text-sm text-muted"><p className="mb-1">Last five</p><FormGuide results={stats.lastFive} /></div>}
         <FollowButton teamId={team.teamId} teamName={team.name} />
       </section>
-      <dl className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+      <dl className="team-record grid grid-cols-2 sm:grid-cols-4">
         {facts.map(([label, value]) => (
-          <div key={label} className="tile px-4 py-3.5">
+          <div key={label} className="px-4 py-3.5">
             <dt className="text-sm text-muted">{label}</dt>
             <dd className="mt-1 text-[1.375rem] font-extrabold tracking-[-0.02em] text-ink tabular">{value}</dd>
           </div>
