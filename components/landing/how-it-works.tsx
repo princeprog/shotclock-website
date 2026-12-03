@@ -14,7 +14,7 @@ const tools = [
   },
   {
     title: 'Run the scorer’s table',
-    copy: 'Manage both clocks, record plays and publish final scores from the courtside app.',
+    copy: 'Track player statistics, record plays and publish final scores from the courtside app.',
     image: scorer,
     alt: 'A volunteer recording the game courtside.',
   },

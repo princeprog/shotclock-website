@@ -5,20 +5,15 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { AwardIcon } from 'lucide-react'
 import type { LiveGameState, LiveSide } from '@/lib/api'
-import { clockRemaining, describePlay, formatClock, periodLabel, scoreboardTotals } from '@/lib/live'
+import { describePlay, formatClock, periodLabel, scoreboardTotals } from '@/lib/live'
 import { When } from '@/components/when'
 import { cn } from '@/lib/utils'
 
 // A live game updates over Server-Sent Events. If the stream keeps failing, the page refreshes every 15 seconds instead.
 export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamHrefs: { [seasonTeamId: string]: string } }) {
   const router = useRouter()
-  const [streamed, setStreamed] = useState<{ game: LiveGameState; readAt: number } | null>(null)
-  const [loadedAt] = useState(() => Date.now())
-  const [now, setNow] = useState(() => Date.now())
+  const [streamed, setStreamed] = useState<{ game: LiveGameState } | null>(null)
   const game = streamed && streamed.game.version >= initial.version && streamed.game.status === initial.status ? streamed.game : streamed?.game.status === 'completed' ? streamed.game : initial
-  const readAt = streamed && game === streamed.game ? streamed.readAt : loadedAt
-  const remaining = clockRemaining(game.clock, readAt, now)
-  const running = game.status === 'live' && !!game.clock?.running && remaining > 0
 
   useEffect(() => {
     if (initial.status !== 'live') return
@@ -28,7 +23,7 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
     source.addEventListener('snapshot', (event) => {
       failures = 0
       const next = JSON.parse((event as MessageEvent<string>).data) as LiveGameState
-      setStreamed({ game: next, readAt: Date.now() })
+      setStreamed({ game: next })
       if (next.status === 'completed') { source.close(); router.refresh() }
     })
     source.onerror = () => {
@@ -39,12 +34,6 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
     }
     return () => { source.close(); clearInterval(poll) }
   }, [initial.gameId, initial.status, router])
-
-  useEffect(() => {
-    if (!running) return
-    const timer = setInterval(() => setNow(Date.now()), 250)
-    return () => clearInterval(timer)
-  }, [running])
 
   const scores = scoreboardTotals(game)
   const plays = game.plays.filter((play) => !play.voided && play.kind !== 'period_end')
@@ -57,7 +46,6 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
           {game.status === 'live' ? <>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-loss px-2.5 py-0.5 text-xs font-bold text-white"><span aria-hidden="true" className="size-1.5 rounded-full bg-white" />LIVE</span>
             <span className="text-sm font-semibold text-muted-foreground">{periodLabel(game.period, game.format.periodCount)}</span>
-            <span className="font-mono text-3xl font-bold tabular text-ink sm:text-4xl">{formatClock(remaining)}</span>
           </> : game.status === 'completed' ? <span className="rounded-full bg-wash px-3 py-1 text-xs font-bold text-ink">Final</span>
             : <span className="text-sm text-muted-foreground">{game.scheduledAt ? <When iso={game.scheduledAt} timeZone={game.timeZone} /> : 'Time to be set'}</span>}
         </div>
