@@ -20,7 +20,7 @@ export default async function LeaguePage({ params }: Props) {
   return (
     <>
       <LeagueHeader league={league} seasons={seasons} />
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
+      <main className="wrap season-content">
         <EmptyState title="Season coming soon">{league.name} hasn’t started a season yet. Schedules and standings will appear here once it does.</EmptyState>
       </main>
     </>

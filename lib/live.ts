@@ -1,4 +1,12 @@
-// Live game formatting shared by the game page and its tests.
+import type { LiveGameState } from './api.ts'
+
+export function scoreboardTotals(game: Pick<LiveGameState, 'status' | 'finalScore'> & {
+  home: { score: number }
+  away: { score: number }
+}) {
+  const final = game.status === 'completed' ? game.finalScore : null
+  return { home: final?.home ?? game.home.score, away: final?.away ?? game.away.score }
+}
 export function formatClock(ms: number) {
   if (ms < 60_000) return `${Math.floor(ms / 1000)}.${Math.floor((ms % 1000) / 100)}`
   const seconds = Math.ceil(ms / 1000)
@@ -21,4 +29,3 @@ export function describePlay(play: { kind: string; points: number | null; player
   const action = play.kind === 'points' ? `${play.points} ${play.points === 1 ? 'point' : 'points'}` : playCopy[play.kind] ?? play.kind
   return play.player ? `${play.player} · ${action}` : action
 }
-

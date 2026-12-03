@@ -6,7 +6,7 @@ import { TileHeader } from '@/components/tile-header'
 import { teamHref } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted'
+const th = 'px-3 py-2.5 text-xs font-semibold uppercase tracking-[0.04em] text-muted-foreground'
 const categories = [
   { key: 'points', label: 'Points per game' },
   { key: 'rebounds', label: 'Rebounds per game' },
@@ -23,17 +23,17 @@ export function PlayerLeaders({ players, league, season, title }: { players: Pla
           const top = [...players].filter((row) => row.perGame[key] > 0).sort((a, b) => b.perGame[key] - a.perGame[key] || a.player.name.localeCompare(b.player.name)).slice(0, 5)
           return (
             <div key={key} className="rounded-xl bg-wash p-4">
-              <h3 className="text-sm text-muted">{label}</h3>
+              <h3 className="text-sm text-muted-foreground">{label}</h3>
               {top.length ? <ol className="mt-2 space-y-2">{top.map((row, index) => (
                 <li key={row.player.rosterId} className="flex items-center gap-3 text-sm">
-                  <span className="w-4 shrink-0 text-muted tabular">{index + 1}</span>
+                  <span className="w-4 shrink-0 text-muted-foreground tabular">{index + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cn('block truncate text-ink', index === 0 && 'font-bold')}>{row.player.name}</span>
-                    <Link href={teamHref(league, season, row.team.id)} className="block truncate text-xs text-muted hover:underline">{row.team.name}</Link>
+                    <Link href={teamHref(league, season, row.team.id)} className="block truncate text-xs text-muted-foreground hover:underline">{row.team.name}</Link>
                   </span>
                   <span className={cn('shrink-0 tabular', index === 0 ? 'text-lg font-extrabold text-ink' : 'font-semibold text-ink')}>{row.perGame[key].toFixed(1)}</span>
                 </li>
-              ))}</ol> : <p className="mt-2 text-sm text-muted">No stats yet.</p>}
+              ))}</ol> : <p className="mt-2 text-sm text-muted-foreground">No stats yet.</p>}
             </div>
           )
         })}
@@ -58,9 +58,9 @@ export function PlayerStatsTable({ players, league, season, title, showTeam = tr
           </tr></thead>
           <tbody className="divide-y divide-line">{players.map((row) => (
             <tr key={row.player.rosterId} data-team={row.team.teamId} className="bg-surface">
-              <th scope="row" className="sticky left-0 bg-inherit py-2.5 pr-3 pl-5 text-left font-medium sm:pl-6"><span className="mr-2 font-mono text-xs text-muted">{row.player.jersey ?? '–'}</span>{row.player.name}</th>
+              <th scope="row" className="sticky left-0 bg-inherit py-2.5 pr-3 pl-5 text-left font-medium sm:pl-6"><span className="mr-2 font-mono text-xs text-muted-foreground">{row.player.jersey ?? '–'}</span>{row.player.name}</th>
               {showTeam && <td className="px-3"><Link href={teamHref(league, season, row.team.id)} className="flex items-center gap-2 hover:underline"><TeamBadge name={row.team.name} abbreviation={row.team.abbreviation} size="sm" /><span className="max-w-[10rem] truncate">{row.team.name}</span></Link></td>}
-              <td className="px-3 text-right text-muted tabular">{row.games}</td>
+              <td className="px-3 text-right text-muted-foreground tabular">{row.games}</td>
               {[row.perGame.points, row.perGame.rebounds, row.perGame.assists, row.perGame.steals, row.perGame.blocks, row.perGame.turnovers, row.perGame.fouls].map((value, index) => (
                 <td key={index} className={cn('px-3 text-right tabular last:pr-5 sm:last:pr-6', index === 0 ? 'font-bold' : '')}>{value.toFixed(1)}</td>
               ))}
@@ -68,7 +68,7 @@ export function PlayerStatsTable({ players, league, season, title, showTeam = tr
           ))}</tbody>
         </table>
       </ScrollTable>
-      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted sm:px-6">Per-game averages from final games scored live. GP counts games with recorded stats.</p>
+      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted-foreground sm:px-6">Per-game averages from final games scored live. GP counts games with recorded stats.</p>
     </section>
   )
 }

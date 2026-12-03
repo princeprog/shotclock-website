@@ -9,7 +9,7 @@ export default async function SeasonLayout({ children, params }: { children: Rea
   return (
     <FollowProvider league={league.slug}>
       <LeagueHeader league={league} season={season} seasons={seasons} divisions={divisions} defaultDivision={defaultDivision} />
-      <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6">{children}</main>
+      <main className="wrap season-content">{children}</main>
     </FollowProvider>
   )
 }
