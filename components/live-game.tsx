@@ -6,12 +6,14 @@ import { useRouter } from 'next/navigation'
 import { AwardIcon } from 'lucide-react'
 import type { LiveGameState, LiveSide } from '@/lib/api'
 import { describePlay, formatClock, periodLabel, scoreboardTotals } from '@/lib/live'
+import { boardReading, digits, type VenueTime } from '@/lib/venue-time'
 import { When } from '@/components/when'
 import { cn } from '@/lib/utils'
 
 // A live game updates over Server-Sent Events. If the stream keeps failing, the page refreshes every 15 seconds instead.
 export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamHrefs: { [seasonTeamId: string]: string } }) {
   const router = useRouter()
+  const [interrupted,setInterrupted]=useState(false)
   const [streamed, setStreamed] = useState<{ game: LiveGameState } | null>(null)
   const game = streamed && streamed.game.version >= initial.version && streamed.game.status === initial.status ? streamed.game : streamed?.game.status === 'completed' ? streamed.game : initial
 
@@ -23,10 +25,12 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
     source.addEventListener('snapshot', (event) => {
       failures = 0
       const next = JSON.parse((event as MessageEvent<string>).data) as LiveGameState
-      setStreamed({ game: next })
+      setInterrupted(false)
+      setStreamed(old=>old && old.game.version>next.version?old:{game:next})
       if (next.status === 'completed') { source.close(); router.refresh() }
     })
     source.onerror = () => {
+      setInterrupted(true)
       failures += 1
       if (failures < 3 || poll) return
       source.close()
@@ -51,6 +55,11 @@ export function LiveGame({ initial, teamHrefs }: { initial: LiveGameState; teamH
         </div>
         <Score side={game.away} score={scores.away} align="end" href={game.away.seasonTeamId ? teamHrefs[game.away.seasonTeamId] : undefined} lost={game.status === 'completed' && scores.away < scores.home} />
       </section>
+      {game.status !== 'scheduled' && <div className="flex flex-wrap items-center justify-between gap-3 px-2 text-sm">
+        {game.status==='live'&&game.timing&&<CourtsideTime value={game.timing} home={game.home.name} away={game.away.name}/>}
+        {interrupted&&game.status==='live'&&<span role="status">Reconnecting · check venue time</span>}
+        <Link className="ml-auto font-semibold underline underline-offset-4" href={'/scoreboard/'+game.gameId+'?public=1'}>Fullscreen scoreboard</Link>
+      </div>}
       {game.status === 'scheduled' ? <p className="tile px-5 py-8 text-center text-muted-foreground">This game hasn’t started. The live score and player stats appear here when it begins.</p> : <>
         <div className="grid gap-3.5 lg:grid-cols-2">
           {game.status === 'completed' && game.bestPlayer && <BestPlayer player={game.bestPlayer} />}
@@ -124,4 +133,22 @@ function BoxScore({ side, bestRosterId }: { side: LiveSide; bestRosterId?: strin
       </div>
     </section>
   )
+}
+
+function CourtsideTime({value,home,away}:{value:VenueTime;home:string;away:string}){
+ const [now,setNow]=useState(value.serverNow)
+ useEffect(()=>{
+   const start=performance.now()
+   const tick=()=>setNow(value.serverNow+performance.now()-start)
+   const timer=setInterval(tick,100)
+   return ()=>clearInterval(timer)
+ },[value])
+ const time=boardReading(value,now)
+ return <div className="flex flex-wrap items-center gap-4 font-semibold tabular-nums">
+   <span>Game {digits(time.game)}</span>
+   {time.shot!==null&&<span>Shot {digits(time.shot,true)}</span>}
+   {!!time.timeout&&<span>Timeout {digits(time.timeout)}</span>}
+   {value.possession&&<span>Possession · {value.possession==='home'?home:away}</span>}
+   {value.operatorOffline&&<span>Operator offline</span>}
+ </div>
 }
