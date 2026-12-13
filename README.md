@@ -2,6 +2,12 @@
 
 The Shotclock website has an organizer landing page at `/` and a directory of published leagues at `/leagues`. Fans can browse schedules, results, standings, statistics and team pages without an account. Organizers publish leagues in the organizer app under Leagues → Website settings.
 
+## Spectator scoreboard
+
+The live game page links to `/scoreboard/[gameId]?public=1` for published games. An organizer can also pair a private screen with a one-use link or QR code. The same-origin gateway at `/api/scoreboard/[game]` exchanges the code and scopes an HttpOnly cookie to that game for twelve hours. Keep credentials out of logs and caches. The scoreboard stream contains only display information.
+
+Set `SHOTCLOCK_API_URL` to the API origin. Set the organizer's `NEXT_PUBLIC_WEBSITE_URL` to this site's HTTPS origin before building the organizer app. Allow unbuffered streams and use a hostname reachable from the display device.
+
 ## Organizer access
 
 - Set `ORGANIZER_APP_URL` to the organizer app's HTTP(S) origin. **Log in** opens its `/login` page. If the setting is blank, the website reads the legacy `ADMIN_APP_URL` for compatibility. Never point either setting at the admin portal.
