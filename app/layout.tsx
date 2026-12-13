@@ -1,3 +1,4 @@
+import {SiteFrame} from '@/components/site-frame'
 import type { Metadata, Viewport } from 'next'
 import { connection } from 'next/server'
 import './globals.css'
@@ -23,11 +24,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en">
       <body className="flex min-h-dvh flex-col antialiased">
-        <FollowStyles />
+        <SiteFrame header={<><FollowStyles />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2 focus:font-semibold">Skip to content</a>
-        <SiteHeader />
-        <div id="content" className="flex-1">{children}</div>
-        <SiteFooter />
+      <SiteHeader /></>} footer={<SiteFooter />}>{children}</SiteFrame>
       </body>
     </html>
   )

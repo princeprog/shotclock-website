@@ -82,6 +82,7 @@
 }
 .hero-actions {
   justify-content: center;
+  flex-wrap: wrap;
   gap: 0.9rem;
   margin-top: clamp(1.65rem, 2.8vw, 2.9rem);
 }
@@ -461,13 +462,15 @@
     display: none;
   }
 }
+@media (width < 40rem) {
+  .mast-actions .login {
+    display: none;
+  }
+}
 @media (max-width: 640px) {
   .mast-inner {
     gap: 0.5rem;
     min-height: 3.8rem;
-  }
-  .mast-actions .login {
-    display: none;
   }
   .feature-pair {
     grid-template-columns: 1fr;
@@ -482,6 +485,15 @@
   .league-index a > svg {
     grid-column: 2;
     grid-row: 1/4;
+  }
+}
+@media (width < 23rem) {
+  .mast .wordmark {
+    font-size: 1rem;
+    gap: 0.25rem;
+  }
+  .mast-actions [data-slot='button'] {
+    padding-inline: 0.5rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -14,11 +14,11 @@ Next.js 16 App Router, React 19, TypeScript and Tailwind CSS 4, chosen by the us
 
 Players and their families first, mostly on phones at the gym or at home. Their job: find their league, see the next game (time, court, venue), check results, and see where their team ranks. Fans and local media are a secondary audience browsing results and tables.
 
-The landing page at `/` speaks to league organizers: what Shotclock does, live published leagues as proof, and Log in / Sign up into the admin app where they register and manage their leagues.
+The landing page at `/` shows organizers how Shotclock works and lets them explore published leagues. Organizer access is by invitation. **Request access** opens an email to the configured public mailbox. Without a mailbox, **Invitation info** leads to instructions and organizer login.
 
 ## Product Purpose
 
-The public face of Shotclock leagues. Organizers manage leagues in the Shotclock admin app; when they publish a league, its schedules, results, standings and team statistics appear here. Success: a parent finds their child's next game and the team's standing within seconds.
+Organizers manage leagues in the Shotclock organizer app. When they publish a league, its schedules, results, standings and team statistics appear here. A parent should be able to find their child's next game and the team's standing within seconds.
 
 ## Positioning
 
@@ -26,16 +26,16 @@ Every schedule, score and standing comes directly from the organizer's own Shotc
 
 ## Operating Context
 
-- A league appears only after its owner turns on "Show on public website" in the admin app; archived leagues and organizations, and draft or archived seasons, never appear.
+- A league appears only after its owner turns on "Show on public website" in the organizer app. Organizer suspension leaves published leagues visible. Archived leagues and organizations and draft or archived seasons stay hidden.
 - Each league has a web address (slug) chosen at first publish; seasons keep the address given at creation.
 - Divisions split a season; standings, schedules and stats are per division.
 - Game times display in the league's time zone when the organizer has set one, otherwise in the visitor's own zone.
 
 ## Capabilities and Constraints
 
-- Shows: an organizer landing page at `/`, the league directory with search at `/leagues`, games coming up across leagues, per-season schedule and results, standings (preliminary games only, the admin app's tiebreakers), team statistics derived from final scores (forfeits count in records but not scoring averages; playoffs included), team pages, and a "follow team" highlight saved in the browser.
+- Visitors can search the directory at `/leagues`, browse upcoming games, view season schedules and results, and follow a team on their device. Standings use preliminary games and the organizer app's tiebreakers. Team statistics include playoff results. Forfeits count toward records and are excluded from scoring averages.
 - Does not show: player names, ages, rosters or any personal data (many divisions are youth leagues); player statistics (not recorded yet); live game states (Shotclock records only scheduled and final games); league logos or photos (none exist).
-- Organizers sign in at the separate Shotclock admin app.
+- **Log in** always leads to the separate organizer app.
 
 ## Brand Commitments
 

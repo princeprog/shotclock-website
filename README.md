@@ -1,6 +1,21 @@
 # Shotclock website
 
-The public website for Shotclock leagues: an organizer landing page at `/` with Log in and Sign up links to the admin app, a directory of published leagues at `/leagues` and, for each season, the schedule, results, standings, team statistics and team pages. Organizers publish a league from the Shotclock admin app (Leagues → Website settings).
+The Shotclock website has an organizer landing page at `/` and a directory of published leagues at `/leagues`. Fans can browse schedules, results, standings, statistics and team pages without an account. Organizers publish leagues in the organizer app under Leagues → Website settings.
+
+## Spectator scoreboard
+
+The live game page links to `/scoreboard/[gameId]?public=1` for published games. An organizer can also pair a private screen with a one-use link or QR code. The same-origin gateway at `/api/scoreboard/[game]` exchanges the code and scopes an HttpOnly cookie to that game for twelve hours. Keep credentials out of logs and caches. The scoreboard stream contains only display information.
+
+Set `SHOTCLOCK_API_URL` to the API origin. Set the organizer's `NEXT_PUBLIC_WEBSITE_URL` to this site's HTTPS origin before building the organizer app. Allow unbuffered streams and use a hostname reachable from the display device.
+
+## Organizer access
+
+- Set `ORGANIZER_APP_URL` to the organizer app's HTTP(S) origin. **Log in** opens its `/login` page. If the setting is blank, the website reads the legacy `ADMIN_APP_URL` for compatibility. Never point either setting at the admin portal.
+- The example uses port 3000. A missing or rejected origin falls back to `http://localhost:3100`. Use a bare origin without credentials, paths, queries or fragments. Hostnames containing an `admin`, `superadmin` or `super-admin` label are rejected.
+- Set `ACCESS_REQUEST_EMAIL` to a single public mailbox to enable **Request access**. The link opens the visitor's email app using `mailto:`. The website sends no email and creates no accounts.
+- Leave the mailbox blank to show **Invitation info** instead. It links to `/#organizer-access`, where organizers can read invitation instructions and log in.
+
+Organizer suspension does not change public league visibility. The public API hides archived organizations, leagues and seasons.
 
 ## Run locally
 

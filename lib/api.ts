@@ -1,3 +1,4 @@
+import type {VenueTime} from './venue-time'
 import { notFound } from 'next/navigation'
 
 // Server-only access to the Shotclock API's public endpoints. Responses are cached for up to five minutes
@@ -20,6 +21,7 @@ export type LivePlayerLine = { rosterId: string; name: string; jersey: number | 
 export type LiveSide = { seasonTeamId: string | null; name: string; score: number; teamFouls: number; timeouts: number; inBonus: boolean; players: LivePlayerLine[] }
 export type LivePlay = { id: string; sequence: number; kind: string; points: number | null; seasonTeamId: string | null; player: string | null; period: number; clockMs: number | null; voided: boolean }
 export type LiveGameState = {
+  timing?: VenueTime | null
   gameId: string; status: 'scheduled' | 'live' | 'completed'; version: number; stage: string; scheduledAt: string | null; venueName: string | null; timeZone: string | null
   format: { periodCount: number; periodMinutes: number; overtimeMinutes: number; bonusFouls: number }; period: number
   clock: { remainingMs: number; running: boolean; serverTime: string } | null; home: LiveSide; away: LiveSide; plays: LivePlay[]
