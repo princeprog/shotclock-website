@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { MaximizeIcon, MinimizeIcon } from 'lucide-react'
 import { periodLabel } from '@/lib/live'
 import type { LiveGameState, LiveSide } from '@/lib/api'
-import { boardReading, digits, type VenueTime } from '@/lib/venue-time'
+import { boardReading, boardStatus, digits, type VenueTime } from '@/lib/venue-time'
 import styles from './venue-board.module.css'
 
 type Side=Pick<LiveSide,'name'|'score'|'teamFouls'|'inBonus'|'timeouts'>
@@ -133,11 +133,21 @@ export function VenueBoard({id}:{id:string}){
 
 function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
  const [tick,setTick]=useState(()=>performance.now())
- useEffect(()=>{const timer=setInterval(()=>setTick(performance.now()),80);return()=>clearInterval(timer)},[])
- const value=boardReading(timing,tick+offset)
+ const value=boardReading(timing,Math.max(timing.serverNow,tick+offset))
+ const status=boardStatus(timing,value)
+ const ticking=(value.game>0&&timing.game.since!==null)||(!!value.timeout&&timing.timeout?.since!=null)
+ useEffect(()=>{
+   if(!ticking)return
+   const timer=setInterval(()=>setTick(performance.now()),80)
+   return()=>clearInterval(timer)
+ },[ticking])
  return <>
-  <div className={styles.clock} data-expired={!value.game}>{digits(value.game)}</div>
-  {value.shot!==null&&<div className={styles.shot} data-expired={value.shot===0}><span>Shot clock</span>{digits(value.shot,true)}</div>}
-  {!!value.timeout&&<div className={styles.timeout}><span>Timeout</span>{digits(value.timeout)}</div>}
+  <div className={styles.game}>
+   <div className={styles.state} data-state={status} role="status">{status}</div>
+   <div role="timer" aria-label="Game clock" className={styles.clock} data-expired={!value.game}>{digits(value.game)}</div>
+  </div>
+  {!!value.timeout
+    ? <div role="timer" aria-label="Timeout" className={styles.timeout}><span>Time remaining</span>{digits(value.timeout)}</div>
+    : value.shot!==null&&<div role="timer" aria-label="Shot clock" className={styles.shot} data-expired={value.shot===0} data-urgent={status==='Running'&&value.shot<=5000}><span>Shot clock</span>{digits(value.shot,true)}</div>}
  </>
 }
