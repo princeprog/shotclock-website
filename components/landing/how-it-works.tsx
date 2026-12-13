@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import { ArrowUpRight } from 'lucide-react'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { signupUrl } from '@/lib/site'
+import { accessLink } from '@/lib/site'
 import organizer from '@/assets/landing/organizer.webp'
 import scorer from '@/assets/landing/scorer.webp'
 
@@ -27,11 +27,7 @@ export function HowItWorks() {
         <Card key={tool.title} className="product-feature">
           <CardHeader>
             <CardTitle>
-              <h3>
-                <a href={signupUrl}>
-                  {tool.title} <ArrowUpRight size={18} />
-                </a>
-              </h3>
+              <h3>{tool.title}</h3>
             </CardTitle>
           </CardHeader>
           <div className="feature-image">
@@ -45,6 +41,9 @@ export function HowItWorks() {
           </div>
           <CardContent>
             <CardDescription>{tool.copy}</CardDescription>
+            <a href={accessLink.href} className="mt-2 min-h-8 font-semibold">
+              {accessLink.label} <ArrowUpRight aria-hidden="true" size={16} />
+            </a>
           </CardContent>
         </Card>
       ))}

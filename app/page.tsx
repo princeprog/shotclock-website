@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { getDirectory, getGames, getStandings } from '@/lib/api'
 import { requestTime } from '@/lib/clock'
-import { signupUrl } from '@/lib/site'
+import { accessLink, loginUrl } from '@/lib/site'
 import { Button } from '@/components/ui/button'
 import { LeagueSearch } from '@/components/league-search'
 import { HowItWorks } from '@/components/landing/how-it-works'
@@ -56,8 +56,8 @@ export default async function LandingPage() {
           <p>Schedules, scores and standings for the people who play, run and follow local basketball.</p>
           <div className="hero-actions">
             <Button asChild variant="secondary" className="rounded-full">
-              <a href={signupUrl}>
-                Run a league <ArrowUpRight data-icon="inline-end" />
+              <a href={accessLink.href}>
+                {accessLink.label} <ArrowUpRight aria-hidden="true" data-icon="inline-end" />
               </a>
             </Button>
             <Button asChild className="rounded-full">
@@ -91,11 +91,15 @@ export default async function LandingPage() {
       <section id="how-it-works" className="wrap landing-section">
         <div className="section-bar">
           <h2>League management tools</h2>
-          <a href={signupUrl} className="inline-action">
-            Get started <ArrowUpRight size={16} />
+          <a href={accessLink.href} className="inline-action">
+            {accessLink.label} <ArrowUpRight aria-hidden="true" size={16} />
           </a>
         </div>
         <HowItWorks />
+        <p id="organizer-access" tabIndex={-1} className="mt-6 scroll-mt-6 text-muted-foreground">
+          Organizer access is by invitation. Follow the link in your invitation email to set up your account.{' '}
+          Already have access? <a href={loginUrl} className="font-semibold text-ink underline">Log in</a>
+        </p>
       </section>
       <Faq1 />
     </main>

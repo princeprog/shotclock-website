@@ -10,7 +10,7 @@ import { SectionHeading } from '@/components/section-heading'
 import { StatusPill } from '@/components/status-pill'
 import { TeamBadge } from '@/components/team-badge'
 import { When } from '@/components/when'
-import { adminUrl } from '@/lib/site'
+import { loginUrl } from '@/lib/site'
 import { seasonHref } from '@/lib/routes'
 
 type Props = { searchParams: Promise<{ q?: string | string[]; page?: string | string[] }> }
@@ -98,7 +98,7 @@ export default async function DirectoryPage({ searchParams }: Props) {
           <EmptyState title="No leagues found">Check the spelling, or search for a team or city instead.</EmptyState>
         ) : (
           <EmptyState title="No leagues are published yet">
-            Organizers can publish a league from <a href={adminUrl} className="font-semibold text-orange-ink underline">Shotclock</a> under Leagues → Website settings.
+            Organizers can <a href={loginUrl} className="font-semibold text-orange-ink underline">log in</a> and publish a league under Leagues → Website settings.
           </EmptyState>
         )}
       </section>

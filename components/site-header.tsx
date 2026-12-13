@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { MobileMenu } from './mobile-menu'
 import { ShotclockLogo } from './shotclock-logo'
 import { Button } from './ui/button'
-import { loginUrl, signupUrl } from '@/lib/site'
+import { accessLink, loginUrl } from '@/lib/site'
 
 const links = [
   { href: '/leagues', label: 'Leagues' },
@@ -27,7 +27,7 @@ export function SiteHeader() {
             <a href={loginUrl}>Log in</a>
           </Button>
           <Button asChild>
-            <a href={signupUrl}>Sign up</a>
+            <a href={accessLink.href}>{accessLink.label}</a>
           </Button>
           <MobileMenu links={links} loginUrl={loginUrl} />
         </div>
