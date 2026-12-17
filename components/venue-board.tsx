@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { MaximizeIcon, MinimizeIcon } from 'lucide-react'
-import { periodLabel } from '@/lib/live'
 import type { LiveGameState, LiveSide } from '@/lib/api'
 import { boardReading, boardStatus, digits, type VenueTime } from '@/lib/venue-time'
 import styles from './venue-board.module.css'
 
-type Side=Pick<LiveSide,'name'|'score'|'teamFouls'|'inBonus'|'timeouts'>
+// Players appear by jersey number only. Older API responses have no player list.
+type BoardPlayer={jersey:number|null;points:number;fouls:number}
+type Side=Pick<LiveSide,'name'|'score'|'teamFouls'|'inBonus'|'timeouts'> & {players?:BoardPlayer[]}
 type Board=Pick<LiveGameState,'status'|'version'|'timing'|'period'|'format'|'finalScore'> & {leagueName:string;seasonName:string;home:Side;away:Side}
 type Reading={board:Board;received:number;offset:number}
 
@@ -105,47 +106,79 @@ export function VenueBoard({id}:{id:string}){
  return <BoardView board={data.board} offset={data.offset} notice={notice} alert={stale} full={full} onToggle={toggle}/>
 }
 
+// A fifth personal foul disqualifies a player, as in the scoring console.
+const FOUL_LIMIT=5
+
 // The board itself, kept separate from the live connection so every game state renders the same way.
 export function BoardView({board,offset,notice,alert,full,onToggle}:{board:Board;offset:number;notice:string;alert:boolean;full:boolean;onToggle:()=>void}){
  const done=board.status==='completed'
+ const live=board.status==='live'
  const score=(side:'home'|'away')=>done?board.finalScore?.[side]??board[side].score:board[side].score
- const winner=done&&score('home')!==score('away')?(score('home')>score('away')?'home':'away'):null
- const possession=!done?board.timing?.possession??null:null
+ const possession=live?board.timing?.possession??null:null
+ const period=done?'F':board.status==='scheduled'?'1':board.period>board.format.periodCount?'OT':String(board.period)
  return <main className={styles.board} data-status={board.status}>
-  <header className={styles.top}>
-    <span className={styles.brand}><i aria-hidden="true"/>Shotclock</span>
-    <h1 className={styles.title}>{board.leagueName}<span>{board.seasonName}</span></h1>
-    <button type="button" className={styles.fullscreen} aria-label={full?'Exit fullscreen':'Enter fullscreen'} onClick={onToggle}>{full?<MinimizeIcon aria-hidden="true"/>:<MaximizeIcon aria-hidden="true"/>}</button>
-  </header>
-  <div className={styles.stage}>
-   {(['home','away'] as const).map(side=><TeamPanel key={side} side={side} team={board[side]} score={score(side)} bonus={board[side].inBonus&&!done} dim={!!winner&&winner!==side}/>)}
-   <section className={styles.center} aria-label="Game time">
-    <div className={styles.period}>{done?'Final':board.status==='scheduled'?'Pre-game':periodLabel(board.period,board.format.periodCount)}</div>
-    {board.status==='live'&&board.timing?<ClockFace timing={board.timing} offset={offset}/>
-      :<p className={styles.caption}>{done?(winner?`${board[winner].name} win`:'Tied'):board.status==='scheduled'?'Waiting for tip-off':'Live'}</p>}
-    {possession&&<div className={styles.possession} data-side={possession} role="status">
-      <span aria-hidden="true" className={styles.arrow} data-on={possession==='home'||undefined}/>
-      <span>Possession<span className={styles.srOnly}>: {board[possession].name}</span></span>
-      <span aria-hidden="true" className={styles.arrow} data-on={possession==='away'||undefined}/>
-    </div>}
-   </section>
-  </div>
-  <footer className={styles.notice} data-tone={alert?'alert':notice?'info':undefined} role="status">{notice}</footer>
+  <h1 className={styles.srOnly}>{board.leagueName}, {board.seasonName}: {board.home.name} {score('home')}, {board.away.name} {score('away')}</h1>
+  <button type="button" className={styles.fullscreen} aria-label={full?'Exit fullscreen':'Enter fullscreen'} onClick={onToggle}>{full?<MinimizeIcon aria-hidden="true"/>:<MaximizeIcon aria-hidden="true"/>}</button>
+  <Roster side="home" team={board.home}/>
+  <section className={styles.center} aria-label="Score and time">
+   <div className={styles.scores}>
+    {(['home','away'] as const).map(side=><div key={side} className={styles.team}>
+     <h2 className={styles.name} title={board[side].name}>{board[side].name}</h2>
+     <div className={styles.module}><span className={styles.led} aria-label={`${board[side].name} ${score(side)} points`}>{score(side)}</span></div>
+    </div>)}
+   </div>
+   <div className={styles.row}>
+    <Arrow on={possession==='home'} label="Home possession"/>
+    <TeamFouls team={board.home} live={live}/>
+    <Timeouts used={board.home.timeouts}/>
+    <div className={styles.cell}><span className={styles.label}>Period</span><div className={styles.box} data-size="period"><span className={styles.led}>{period}</span></div></div>
+    <Timeouts used={board.away.timeouts}/>
+    <TeamFouls team={board.away} live={live}/>
+    <Arrow on={possession==='away'} label="Away possession"/>
+   </div>
+   {live&&board.timing?<ClockFace timing={board.timing} offset={offset}/>
+     :<div className={styles.clocks}><div className={styles.module} data-size="clock">{!done&&<span className={styles.state}>{board.status==='scheduled'?'Pre-game':'No game clock'}</span>}<span className={styles.led} data-dim={!done||undefined}>{done?'FINAL':board.status==='scheduled'?`${String(board.format.periodMinutes).padStart(2,'0')}:00`:'--:--'}</span></div></div>}
+  </section>
+  <Roster side="away" team={board.away}/>
+  <p className={styles.notice} data-tone={alert?'alert':notice?'info':undefined} role="status">{notice}</p>
  </main>
 }
 
-function TeamPanel({side,team,score,bonus,dim}:{side:'home'|'away';team:Side;score:number;bonus:boolean;dim:boolean}){
- return <section className={styles.team} data-side={side} data-dim={dim||undefined} aria-label={`${side==='home'?'Home':'Away'}: ${team.name}`}>
-  <div className={styles.head}>
-    <span className={styles.side}>{side==='home'?'Home':'Away'}</span>
-    <h2 className={styles.name}>{team.name}</h2>
-  </div>
-  <strong className={styles.score} data-wide={score>=100||undefined}>{score}</strong>
-  <dl className={styles.stats}>
-    <div><dt>Fouls</dt><dd>{team.teamFouls}{bonus&&<span className={styles.bonus}>Bonus</span>}</dd></div>
-    <div><dt>Timeouts used</dt><dd>{team.timeouts}</dd></div>
-  </dl>
+function Roster({side,team}:{side:'home'|'away';team:Side}){
+ const players=team.players??[]
+ // Like a fixed scoreboard panel, both columns show at least twelve rows so they line up.
+ const rows=Math.max(12,players.length)
+ return <section className={styles.roster} data-side={side} data-empty={!players.length||undefined} style={{'--rows':rows} as CSSProperties}>
+  <table aria-label={`${team.name} players`}>
+   <thead><tr><th scope="col">No</th><th scope="col">Fouls</th><th scope="col">Pts</th></tr></thead>
+   <tbody>{players.map((player,index)=><tr key={index}>
+    <th scope="row" className={styles.jersey}>{player.jersey??'–'}</th>
+    <td><span className={styles.lamps} role="img" aria-label={`${player.fouls} ${player.fouls===1?'foul':'fouls'}`}>{Array.from({length:FOUL_LIMIT},(_,i)=><i key={i} data-on={i<player.fouls||undefined} data-last={i===FOUL_LIMIT-1||undefined}/>)}</span></td>
+    <td className={styles.points}>{player.points}</td>
+   </tr>)}{Array.from({length:players.length?rows-players.length:0},(_,i)=><tr key={'blank'+i} aria-hidden="true"><td colSpan={3}/></tr>)}</tbody>
+  </table>
+  {!players.length&&<p className={styles.none}>No roster</p>}
  </section>
+}
+
+function TeamFouls({team,live}:{team:Side;live:boolean}){
+ return <div className={styles.cell}>
+  <span className={styles.label}>Fouls</span>
+  <div className={styles.box}><span className={styles.led}>{team.teamFouls}</span></div>
+  <span className={styles.bonus} data-on={(live&&team.inBonus)||undefined}>Bonus</span>
+ </div>
+}
+
+function Timeouts({used}:{used:number}){
+ return <div className={styles.cell}>
+  <span className={styles.label}>Time out</span>
+  <span className={styles.lamps} data-kind="timeout" role="img" aria-label={`${used} ${used===1?'timeout':'timeouts'} used`}>{Array.from({length:Math.max(3,used)},(_,i)=><i key={i} data-on={i<used||undefined}/>)}</span>
+  <span className={styles.bonus} aria-hidden="true"/>
+ </div>
+}
+
+function Arrow({on,label}:{on:boolean;label:string}){
+ return <span className={styles.arrow} data-on={on||undefined} role="img" aria-label={on?label:undefined} aria-hidden={on?undefined:true}/>
 }
 
 function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
@@ -159,12 +192,14 @@ function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
    return()=>clearInterval(timer)
  },[ticking])
  return <div className={styles.clocks}>
-  <div className={styles.display}>
-   <div role="timer" aria-label="Game clock" className={styles.clock} data-expired={!value.game||undefined}>{digits(value.game)}</div>
-   <div className={styles.state} data-state={status} role="status"><i aria-hidden="true"/>{status}</div>
+  <div className={styles.module} data-size="clock">
+   <span className={styles.state} data-state={status} role="status">{status}</span>
+   <span role="timer" aria-label="Game clock" className={styles.led}>{digits(value.game)}</span>
   </div>
   {!!value.timeout
-    ? <div role="timer" aria-label="Timeout" className={styles.timeout}><span>Timeout</span><b>{digits(value.timeout)}</b></div>
-    : value.shot!==null&&<div role="timer" aria-label="Shot clock" className={styles.shot} data-expired={value.shot===0||undefined} data-urgent={(status==='Running'&&value.shot<=5000)||undefined}><span>Shot clock</span><b>{digits(value.shot,true)}</b></div>}
+    ? <div className={styles.module} data-size="shot" data-kind="timeout"><span className={styles.state}>Timeout</span><span role="timer" aria-label="Timeout" className={styles.led}>{digits(value.timeout)}</span></div>
+    : value.shot!==null&&<div className={styles.module} data-size="shot" data-expired={value.shot===0||undefined} data-urgent={(status==='Running'&&value.shot<=5000)||undefined}>
+        <span className={styles.state}>Shot clock</span><span role="timer" aria-label="Shot clock" className={styles.led}>{digits(value.shot,true)}</span>
+      </div>}
  </div>
 }
