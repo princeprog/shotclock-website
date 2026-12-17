@@ -82,6 +82,10 @@
 .state[data-state=Paused],.state[data-state="Shot held"],.state[data-state="Timeout paused"]{color:var(--amber)}
 .state[data-state="Period over"],.state[data-state="Shot expired"]{color:#ff6b6b}
 .module[data-kind=timeout] .led{color:var(--amber);text-shadow:0 0 .12em rgb(255 200 61/.45)}
+/* With the operator offline the clocks stop and dim, so nobody reads them as live. */
+.clocks[data-offline] .led{color:#5a1414;text-shadow:none}
+.clocks[data-offline] .module[data-expired]{background:var(--module)}
+.state[data-state="Clock offline"]{color:#ff6b6b}
 /* A steady outline marks the last five seconds; an expired shot clock fills red. */
 .module[data-urgent]{outline:.35cqmin solid var(--led);outline-offset:.35cqmin}
 .module[data-expired]{background:var(--led)}

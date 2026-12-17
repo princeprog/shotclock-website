@@ -3,7 +3,7 @@
 import { useEffect, useState, type CSSProperties } from 'react'
 import { MaximizeIcon, MinimizeIcon } from 'lucide-react'
 import type { LiveGameState, LiveSide } from '@/lib/api'
-import { boardReading, boardStatus, digits, type VenueTime } from '@/lib/venue-time'
+import { boardInstant, boardReading, boardStatus, digits, type VenueTime } from '@/lib/venue-time'
 import styles from './venue-board.module.css'
 
 // Players appear by jersey number only. Older API responses have no player list.
@@ -102,7 +102,7 @@ export function VenueBoard({id}:{id:string}){
    catch{setHint('Fullscreen unavailable. Use the browser’s fullscreen controls.')}
  }
  if(!data)return <main className={styles.empty}><span className={styles.brand}><i aria-hidden="true"/>Shotclock</span><p role="status">{message}</p></main>
- const notice=stale?'Connection lost · display out of sync':data.board.timing?.operatorOffline&&data.board.status!=='completed'?'Operator offline · check venue time':hint
+ const notice=stale?'Connection lost · display out of sync':data.board.timing?.operatorOffline&&data.board.status!=='completed'?'Clock operator offline · clocks stopped until they reconnect':hint
  return <BoardView board={data.board} offset={data.offset} notice={notice} alert={stale} full={full} onToggle={toggle}/>
 }
 
@@ -183,15 +183,15 @@ function Arrow({on,label}:{on:boolean;label:string}){
 
 function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
  const [tick,setTick]=useState(()=>performance.now())
- const value=boardReading(timing,Math.max(timing.serverNow,tick+offset))
+ const value=boardReading(timing,boardInstant(timing,tick+offset))
  const status=boardStatus(timing,value)
- const ticking=(value.game>0&&timing.game.since!==null)||(!!value.timeout&&timing.timeout?.since!=null)
+ const ticking=!timing.operatorOffline&&((value.game>0&&timing.game.since!==null)||(!!value.timeout&&timing.timeout?.since!=null))
  useEffect(()=>{
    if(!ticking)return
    const timer=setInterval(()=>setTick(performance.now()),80)
    return()=>clearInterval(timer)
  },[ticking])
- return <div className={styles.clocks}>
+ return <div className={styles.clocks} data-offline={timing.operatorOffline||undefined}>
   <div className={styles.module} data-size="clock">
    <span className={styles.state} data-state={status} role="status">{status}</span>
    <span role="timer" aria-label="Game clock" className={styles.led}>{digits(value.game)}</span>

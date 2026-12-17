@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {boardReading,boardStatus,digits,type VenueTime} from '../lib/venue-time.ts'
+import {boardInstant,boardReading,boardStatus,digits,type VenueTime} from '../lib/venue-time.ts'
 const game={game:{ms:60000,since:1000},shot:{ms:24000,since:1000,visible:true},timeout:null,possession:null,serverNow:1000}
 test('a late render catches up without extending a period or hiding an expired shot',()=>{
   assert.deepEqual(boardReading(game,26000),{game:35000,shot:0,timeout:null})
@@ -9,6 +9,14 @@ test('a late render catches up without extending a period or hiding an expired s
   assert.equal(digits(1),'0.1')
   assert.equal(digits(0,true),'0.0')
   assert.equal(digits(600000),'10:00')
+})
+
+test('an offline operator stops the board where the server last vouched for the time',()=>{
+  const offline={...game,serverNow:5000,operatorOffline:true}
+  assert.equal(boardInstant(game,9000),9000)
+  assert.equal(boardInstant(offline,9000),5000)
+  assert.deepEqual(boardReading(offline,boardInstant(offline,30000)),{game:56000,shot:20000,timeout:null})
+  assert.equal(boardStatus(offline,boardReading(offline,5000)),'Clock offline')
 })
 
 test('spectators can distinguish a held or expired shot from a stopped game',()=>{
