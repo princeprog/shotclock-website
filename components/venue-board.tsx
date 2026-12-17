@@ -100,35 +100,52 @@ export function VenueBoard({id}:{id:string}){
    try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
    catch{setHint('Fullscreen unavailable. Use the browser’s fullscreen controls.')}
  }
- if(!data)return <main className={styles.empty}><p role="status">{message}</p></main>
- const {board,offset}=data
+ if(!data)return <main className={styles.empty}><span className={styles.brand}><i aria-hidden="true"/>Shotclock</span><p role="status">{message}</p></main>
+ const notice=stale?'Connection lost · display out of sync':data.board.timing?.operatorOffline&&data.board.status!=='completed'?'Operator offline · check venue time':hint
+ return <BoardView board={data.board} offset={data.offset} notice={notice} alert={stale} full={full} onToggle={toggle}/>
+}
+
+// The board itself, kept separate from the live connection so every game state renders the same way.
+export function BoardView({board,offset,notice,alert,full,onToggle}:{board:Board;offset:number;notice:string;alert:boolean;full:boolean;onToggle:()=>void}){
  const done=board.status==='completed'
- const label=done?'Final':board.status==='scheduled'?'Scheduled':periodLabel(board.period,board.format.periodCount)
- return <main className={styles.board}>
-  <header>
-    <span className={styles.brand}><i/> SHOTCLOCK</span>
-    <h1>{board.leagueName} <span> / {board.seasonName}</span></h1>
-    <button aria-label={full?'Exit fullscreen':'Enter fullscreen'} onClick={toggle}>{full?<MinimizeIcon/>:<MaximizeIcon/>}</button>
+ const score=(side:'home'|'away')=>done?board.finalScore?.[side]??board[side].score:board[side].score
+ const winner=done&&score('home')!==score('away')?(score('home')>score('away')?'home':'away'):null
+ const possession=!done?board.timing?.possession??null:null
+ return <main className={styles.board} data-status={board.status}>
+  <header className={styles.top}>
+    <span className={styles.brand}><i aria-hidden="true"/>Shotclock</span>
+    <h1 className={styles.title}>{board.leagueName}<span>{board.seasonName}</span></h1>
+    <button type="button" className={styles.fullscreen} aria-label={full?'Exit fullscreen':'Enter fullscreen'} onClick={onToggle}>{full?<MinimizeIcon aria-hidden="true"/>:<MaximizeIcon aria-hidden="true"/>}</button>
   </header>
-  <div className={styles.match}>
-   {(['home','away'] as const).map(side=>{
-     const team=board[side]
-     const arrow=board.timing?.possession===side&&!done
-     return <section key={side} className={styles.team} data-side={side}>
-      <div className={styles.side}>{side}</div>
-      <h2>{team.name}</h2>
-      <strong className={styles.score}>{done?board.finalScore?.[side]??team.score:team.score}</strong>
-      <div className={styles.stats}><div>Fouls <b>{team.teamFouls}</b></div><div>TO used <b>{team.timeouts}</b></div></div>
-      <div className={styles.flags}>{team.inBonus&&!done&&<span>Bonus</span>}{arrow&&<span>{side==='home'?'◀ ':''}Possession{side==='away'?' ▶':''}</span>}</div>
-     </section>
-   })}
-   <section className={styles.center}>
-    <h2>{label}</h2>
-    {!done&&board.timing&&<ClockFace timing={board.timing} offset={offset}/>}
+  <div className={styles.stage}>
+   {(['home','away'] as const).map(side=><TeamPanel key={side} side={side} team={board[side]} score={score(side)} bonus={board[side].inBonus&&!done} dim={!!winner&&winner!==side}/>)}
+   <section className={styles.center} aria-label="Game time">
+    <div className={styles.period}>{done?'Final':board.status==='scheduled'?'Pre-game':periodLabel(board.period,board.format.periodCount)}</div>
+    {board.status==='live'&&board.timing?<ClockFace timing={board.timing} offset={offset}/>
+      :<p className={styles.caption}>{done?(winner?`${board[winner].name} win`:'Tied'):board.status==='scheduled'?'Waiting for tip-off':'Live'}</p>}
+    {possession&&<div className={styles.possession} data-side={possession} role="status">
+      <span aria-hidden="true" className={styles.arrow} data-on={possession==='home'||undefined}/>
+      <span>Possession<span className={styles.srOnly}>: {board[possession].name}</span></span>
+      <span aria-hidden="true" className={styles.arrow} data-on={possession==='away'||undefined}/>
+    </div>}
    </section>
   </div>
-  <footer role="status">{stale?'Connection lost · display out of sync':board.timing?.operatorOffline&&!done?'Operator offline · check venue time':hint}</footer>
+  <footer className={styles.notice} data-tone={alert?'alert':notice?'info':undefined} role="status">{notice}</footer>
  </main>
+}
+
+function TeamPanel({side,team,score,bonus,dim}:{side:'home'|'away';team:Side;score:number;bonus:boolean;dim:boolean}){
+ return <section className={styles.team} data-side={side} data-dim={dim||undefined} aria-label={`${side==='home'?'Home':'Away'}: ${team.name}`}>
+  <div className={styles.head}>
+    <span className={styles.side}>{side==='home'?'Home':'Away'}</span>
+    <h2 className={styles.name}>{team.name}</h2>
+  </div>
+  <strong className={styles.score} data-wide={score>=100||undefined}>{score}</strong>
+  <dl className={styles.stats}>
+    <div><dt>Fouls</dt><dd>{team.teamFouls}{bonus&&<span className={styles.bonus}>Bonus</span>}</dd></div>
+    <div><dt>Timeouts used</dt><dd>{team.timeouts}</dd></div>
+  </dl>
+ </section>
 }
 
 function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
@@ -141,13 +158,13 @@ function ClockFace({timing,offset}:{timing:VenueTime;offset:number}){
    const timer=setInterval(()=>setTick(performance.now()),80)
    return()=>clearInterval(timer)
  },[ticking])
- return <>
-  <div className={styles.game}>
-   <div className={styles.state} data-state={status} role="status">{status}</div>
-   <div role="timer" aria-label="Game clock" className={styles.clock} data-expired={!value.game}>{digits(value.game)}</div>
+ return <div className={styles.clocks}>
+  <div className={styles.display}>
+   <div role="timer" aria-label="Game clock" className={styles.clock} data-expired={!value.game||undefined}>{digits(value.game)}</div>
+   <div className={styles.state} data-state={status} role="status"><i aria-hidden="true"/>{status}</div>
   </div>
   {!!value.timeout
-    ? <div role="timer" aria-label="Timeout" className={styles.timeout}><span>Time remaining</span>{digits(value.timeout)}</div>
-    : value.shot!==null&&<div role="timer" aria-label="Shot clock" className={styles.shot} data-expired={value.shot===0} data-urgent={status==='Running'&&value.shot<=5000}><span>Shot clock</span>{digits(value.shot,true)}</div>}
- </>
+    ? <div role="timer" aria-label="Timeout" className={styles.timeout}><span>Timeout</span><b>{digits(value.timeout)}</b></div>
+    : value.shot!==null&&<div role="timer" aria-label="Shot clock" className={styles.shot} data-expired={value.shot===0||undefined} data-urgent={(status==='Running'&&value.shot<=5000)||undefined}><span>Shot clock</span><b>{digits(value.shot,true)}</b></div>}
+ </div>
 }

@@ -1,45 +1,100 @@
-.board,.empty{background:#090e16;color:#f7f9fd;min-height:100dvh;display:grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1}
-.board{--accent:#ffb64d;grid-template-rows:auto 1fr auto;gap:2vmin;padding:3vmin 3vw;background:radial-gradient(ellipse at top,#182437 0,#0d1420 46%,#080d15 95%)}
-.board header{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;width:100%;padding-bottom:2vmin;border-bottom:1px solid #ffffff25}
-.brand,.side,.stats,.flags,.center h2,.shot span,.timeout span{font-weight:750;letter-spacing:.1em;text-transform:uppercase}
-.brand{font-size:clamp(11px,1.2vw,29px);display:flex;align-items:center;gap:.6em}
-.brand i{width:.8em;height:.8em;background:#ff7b3e;border-radius:50%}
-.board header h1{text-align:center;font-size:clamp(16px,2vw,64px);font-weight:700;overflow-wrap:anywhere}
-.board header h1 span,.side,.stats{color:#adbed2}
-.board header button{justify-self:end;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #ffffff30;border-radius:12px;cursor:pointer}
-.board header button:hover{background:#ffffff20}
-.match{width:100%;display:grid;grid-template-columns:32% 36% 32%;text-align:center;align-items:center}
-.team,.center{min-width:0;display:grid;justify-items:center;gap:2vmin}
-.team{--team:#64cdff}
-.team[data-side=away]{grid-column:3;--team:#ff9867}
-.side{font-size:clamp(12px,1.45vw,52px);color:var(--team)}
-.team h2{display:flex;align-items:center;justify-content:center;min-height:2.2em;font-weight:750;font-size:min(3.6vw,8vh);line-height:1.1;overflow-wrap:anywhere;max-width:100%}
-.score{font-size:min(14.5vw,33vh);letter-spacing:-.055em;line-height:1;font-weight:800}
-.stats{border-top:.45vmin solid var(--team);display:flex;justify-content:space-evenly;width:90%;padding-top:2.5vmin;font-size:clamp(10px,1.3vw,52px)}
-.stats b{display:block;font-size:2.1em;color:white;margin-top:1vmin}
-.flags{height:2.2em;display:flex;align-items:center;gap:1em;font-size:clamp(10px,1.2vw,42px);color:var(--team)}
-.center{grid-area:1/2;align-content:center;gap:3vmin}
-.center h2{display:inline-block;font-size:clamp(16px,2.5vw,80px);padding:.35em .8em;background:#ffffff12;border-radius:.5em}
-.game{display:grid;justify-items:center;gap:1vmin}
-.state{font-size:clamp(12px,1.45vw,48px);font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.state[data-state=Running],.state[data-state=Timeout]{color:#7bedc0}
-.state[data-state="Period over"],.state[data-state="Shot expired"]{color:#ff8775}
-.shot[data-urgent=true]{outline:.4vmin solid currentColor;outline-offset:1vmin;border-radius:1vmin}
-.clock,.shot,.timeout{font-weight:750;letter-spacing:-.04em;line-height:1;color:var(--accent);font-size:min(10.1vw,22vh)}
-.shot,.timeout{font-size:min(7.6vw,18vh);color:#ff715c}
-.shot span,.timeout span{display:block;font-size:clamp(10px,1.3vw,44px);color:#c6d1e0;margin-bottom:.6em}
-[data-expired=true].clock,[data-expired=true].shot{color:white;background:#ba2727;border-radius:.1em}
-.timeout{color:#7bedc0;font-size:min(7.6vw,18vh)}
-.board footer{min-height:1.2em;color:var(--accent);text-align:center;font-size:clamp(14px,1.5vw,56px)}
-@media (orientation:portrait){
-.board header{grid-template-columns:1fr auto}.brand{display:none}
-.match{grid-template-columns:1fr 1fr;gap:4vh 0}
-.team{align-self:stretch;grid-template-rows:auto 1fr auto auto auto}
-.team[data-side=away]{grid-column:2}
-.team h2{font-size:6vw}.score{font-size:22vw}
-.center{grid-area:2/1/3/3;grid-template-columns:1fr 1fr;align-items:center}
-.center h2,.game:last-child{grid-column:1/-1}
-.clock{font-size:15vw}.shot{font-size:13vw}.timeout{font-size:10vw}
-.game:last-child .clock{font-size:22vw}
+/* Full-screen venue scoreboard. The board is a size container, so every measurement scales with the screen it fills. */
+.board,.empty{
+  --bg:#05070b;--panel:#0c1018;--inset:#020305;--line:rgb(255 255 255/.08);--muted:#8d99ab;--text:#f5f7fa;
+  --amber:#ffbe3d;--red:#ff4b3e;--green:#3ddc97;--home:#3b9eff;--away:#ff7a3d;
+  min-height:100dvh;background:var(--bg);color:var(--text);font-variant-numeric:tabular-nums;line-height:1
 }
-@media(max-height:480px){.board{padding-block:1vh;gap:0}.team,.center{gap:1vh}.board header{padding:0}.team h2{font-size:5vh}.score{font-size:24vh}.clock{font-size:min(10vw,17vh)}.shot,.timeout{font-size:12vh}.stats b{font-size:1.5em}}
+.empty{display:grid;place-content:center;justify-items:center;gap:1.25rem;color:var(--muted);font-size:clamp(1rem,2.4vmin,1.75rem)}
+.board{
+  container-type:size;height:100dvh;overflow:hidden;position:relative;
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:2.4cqmin;padding:2.6cqmin 3cqmin
+}
+
+/* Top bar */
+.top{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2cqmin;padding-bottom:2cqmin;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:.55em;font-weight:750;letter-spacing:.16em;text-transform:uppercase;font-size:clamp(11px,1.5cqmin,22px);color:var(--muted)}
+.brand i{width:.7em;height:.7em;border-radius:50%;background:#ff7b3e}
+.title{display:flex;align-items:baseline;gap:.6em;min-width:0;font-size:clamp(14px,2.4cqmin,40px);font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.title span{color:var(--muted);font-weight:500}
+.title span::before{content:'·';margin-right:.6em}
+.fullscreen{justify-self:end;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid var(--line);border-radius:10px;color:var(--muted);background:transparent;cursor:pointer;opacity:.55;transition:opacity 150ms ease,background-color 150ms ease,color 150ms ease}
+.fullscreen svg{width:clamp(16px,2cqmin,26px);height:clamp(16px,2cqmin,26px)}
+.fullscreen:focus-visible{opacity:1;outline:2px solid var(--text);outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.fullscreen:hover{opacity:1;color:var(--text);background:rgb(255 255 255/.06)}}
+
+/* Teams either side of the clocks */
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.86fr) minmax(0,1fr);grid-template-areas:'home center away';gap:2.4cqmin;min-height:0}
+.team{
+  --team:var(--home);grid-area:home;min-width:0;min-height:0;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;justify-items:center;text-align:center;
+  padding:3cqmin 2.4cqmin 2.4cqmin;background:var(--panel);border:1px solid var(--line);border-top:.55cqmin solid var(--team);border-radius:1.6cqmin
+}
+.team[data-side=away]{--team:var(--away);grid-area:away}
+.head{display:grid;justify-items:center;gap:1.2cqmin;width:100%;min-width:0}
+.side{font-size:clamp(11px,1.6cqmin,24px);font-weight:750;letter-spacing:.18em;text-transform:uppercase;color:var(--team)}
+.name{
+  max-width:100%;font-size:min(3.6cqi,6.4cqb);font-weight:750;line-height:1.08;letter-spacing:-.015em;text-wrap:balance;overflow-wrap:anywhere;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden
+}
+.score{align-self:center;font-size:min(19cqi,34cqb);font-weight:800;letter-spacing:-.05em;transition:opacity 300ms ease}
+/* Three digits need a smaller size to stay inside the panel. */
+.score[data-wide]{font-size:min(14.5cqi,30cqb)}
+.team[data-dim] .score,.team[data-dim] .name{opacity:.42}
+.stats{display:grid;grid-template-columns:1fr 1fr;width:100%;padding-top:2cqmin;border-top:1px solid var(--line)}
+.stats div{display:grid;justify-items:center;gap:1cqmin}
+.stats div+div{border-left:1px solid var(--line)}
+.stats dt{font-size:clamp(10px,1.35cqmin,20px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.stats dd{display:flex;align-items:center;gap:.5em;font-size:min(3.4cqi,5.6cqb);font-weight:750}
+.bonus{padding:.32em .6em;border-radius:.4em;background:var(--team);color:#05070b;font-size:clamp(9px,1.15cqmin,17px);font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+
+/* Centre: period, clocks and possession */
+.center{grid-area:center;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.6cqmin;text-align:center}
+.period{padding:.4em 1em;border:1px solid var(--line);border-radius:.5em;background:var(--panel);font-size:min(3.2cqi,5.6cqb);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.caption{font-size:clamp(13px,2.2cqmin,34px);color:var(--muted);font-weight:600}
+.clocks{display:grid;justify-items:center;gap:2.4cqmin;width:100%}
+.display{display:grid;justify-items:center;gap:1.4cqmin;width:100%;padding:2.2cqmin 2cqmin 2cqmin;background:var(--inset);border:1px solid var(--line);border-radius:1.4cqmin;box-shadow:inset 0 0 0 1px rgb(0 0 0/.6)}
+.clock{font-size:min(11cqi,21cqb);font-weight:750;letter-spacing:-.03em;color:var(--amber);transition:color 200ms ease}
+.clock[data-expired]{color:var(--red)}
+.state{display:flex;align-items:center;gap:.55em;font-size:clamp(11px,1.5cqmin,22px);font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--amber)}
+.state i{width:.6em;height:.6em;border-radius:50%;background:currentColor}
+.state[data-state=Running],.state[data-state=Timeout]{color:var(--green)}
+.state[data-state="Period over"],.state[data-state="Shot expired"]{color:var(--red)}
+.shot,.timeout{display:grid;justify-items:center;gap:1cqmin;min-width:55%;padding:1.6cqmin 2cqmin 1.8cqmin;background:var(--inset);border:1px solid var(--line);border-radius:1.4cqmin}
+.shot span,.timeout span{font-size:clamp(10px,1.35cqmin,20px);font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.shot b,.timeout b{font-size:min(7.5cqi,14cqb);font-weight:750;letter-spacing:-.03em;color:var(--red)}
+.timeout b{color:var(--green)}
+/* A steady outline marks the last five seconds; an expired shot clock fills red. */
+.shot[data-urgent]{outline:.4cqmin solid var(--red);outline-offset:.5cqmin}
+.shot[data-expired]{background:var(--red);border-color:var(--red)}
+.shot[data-expired] b,.shot[data-expired] span{color:#fff}
+.possession{display:flex;align-items:center;gap:1.4cqmin;font-size:clamp(10px,1.35cqmin,20px);font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.arrow{width:0;height:0;border-block:1.1cqmin solid transparent;opacity:.18;transition:opacity 200ms ease}
+.arrow:first-child{border-right:1.7cqmin solid var(--home)}
+.arrow:last-child{border-left:1.7cqmin solid var(--away)}
+.arrow[data-on]{opacity:1}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Connection and operator notices float over the bottom of the board, so the layout never moves. */
+.notice{position:absolute;left:50%;bottom:2.4cqmin;transform:translateX(-50%);max-width:90cqi;padding:.7em 1.4em;border-radius:999px;font-size:clamp(12px,1.6cqmin,24px);font-weight:600;text-align:center;visibility:hidden}
+.notice[data-tone]{visibility:visible;background:rgb(255 190 61/.12);color:var(--amber)}
+.notice[data-tone=alert]{background:rgb(255 75 62/.14);color:#ff8a80}
+
+/* Portrait screens: teams side by side, clocks underneath */
+@media (orientation:portrait){
+  .top{grid-template-columns:minmax(0,1fr) auto}
+  .brand{display:none}
+  .title{flex-direction:column;align-items:flex-start;gap:.35em;white-space:normal}
+  .title span::before{content:none}
+  .stage{grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;grid-template-areas:'home away' 'center center'}
+  .name{font-size:min(5.6cqi,3.6cqb)}
+  .score{font-size:min(20cqi,14cqb)}
+  .stats dd{font-size:min(5.4cqi,3.4cqb)}
+  .period{font-size:min(5cqi,3.2cqb)}
+  .clock{font-size:min(19cqi,11cqb)}
+  .shot b,.timeout b{font-size:min(13cqi,7.5cqb)}
+  /* Tall layouts have no free strip at the bottom, so the notice joins the flow below the clocks. */
+  .board{grid-template-rows:auto minmax(0,1fr) auto}
+  .notice{position:static;transform:none;justify-self:center}
+  .notice:not([data-tone]){display:none}
+}
+@media (prefers-reduced-motion:reduce){.board *{transition:none!important}}
