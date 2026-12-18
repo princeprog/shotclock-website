@@ -1,45 +1,130 @@
-.board,.empty{background:#090e16;color:#f7f9fd;min-height:100dvh;display:grid;place-items:center;font-variant-numeric:tabular-nums;line-height:1}
-.board{--accent:#ffb64d;grid-template-rows:auto 1fr auto;gap:2vmin;padding:3vmin 3vw;background:radial-gradient(ellipse at top,#182437 0,#0d1420 46%,#080d15 95%)}
-.board header{display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;width:100%;padding-bottom:2vmin;border-bottom:1px solid #ffffff25}
-.brand,.side,.stats,.flags,.center h2,.shot span,.timeout span{font-weight:750;letter-spacing:.1em;text-transform:uppercase}
-.brand{font-size:clamp(11px,1.2vw,29px);display:flex;align-items:center;gap:.6em}
-.brand i{width:.8em;height:.8em;background:#ff7b3e;border-radius:50%}
-.board header h1{text-align:center;font-size:clamp(16px,2vw,64px);font-weight:700;overflow-wrap:anywhere}
-.board header h1 span,.side,.stats{color:#adbed2}
-.board header button{justify-self:end;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid #ffffff30;border-radius:12px;cursor:pointer}
-.board header button:hover{background:#ffffff20}
-.match{width:100%;display:grid;grid-template-columns:32% 36% 32%;text-align:center;align-items:center}
-.team,.center{min-width:0;display:grid;justify-items:center;gap:2vmin}
-.team{--team:#64cdff}
-.team[data-side=away]{grid-column:3;--team:#ff9867}
-.side{font-size:clamp(12px,1.45vw,52px);color:var(--team)}
-.team h2{display:flex;align-items:center;justify-content:center;min-height:2.2em;font-weight:750;font-size:min(3.6vw,8vh);line-height:1.1;overflow-wrap:anywhere;max-width:100%}
-.score{font-size:min(14.5vw,33vh);letter-spacing:-.055em;line-height:1;font-weight:800}
-.stats{border-top:.45vmin solid var(--team);display:flex;justify-content:space-evenly;width:90%;padding-top:2.5vmin;font-size:clamp(10px,1.3vw,52px)}
-.stats b{display:block;font-size:2.1em;color:white;margin-top:1vmin}
-.flags{height:2.2em;display:flex;align-items:center;gap:1em;font-size:clamp(10px,1.2vw,42px);color:var(--team)}
-.center{grid-area:1/2;align-content:center;gap:3vmin}
-.center h2{display:inline-block;font-size:clamp(16px,2.5vw,80px);padding:.35em .8em;background:#ffffff12;border-radius:.5em}
-.game{display:grid;justify-items:center;gap:1vmin}
-.state{font-size:clamp(12px,1.45vw,48px);font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
-.state[data-state=Running],.state[data-state=Timeout]{color:#7bedc0}
-.state[data-state="Period over"],.state[data-state="Shot expired"]{color:#ff8775}
-.shot[data-urgent=true]{outline:.4vmin solid currentColor;outline-offset:1vmin;border-radius:1vmin}
-.clock,.shot,.timeout{font-weight:750;letter-spacing:-.04em;line-height:1;color:var(--accent);font-size:min(10.1vw,22vh)}
-.shot,.timeout{font-size:min(7.6vw,18vh);color:#ff715c}
-.shot span,.timeout span{display:block;font-size:clamp(10px,1.3vw,44px);color:#c6d1e0;margin-bottom:.6em}
-[data-expired=true].clock,[data-expired=true].shot{color:white;background:#ba2727;border-radius:.1em}
-.timeout{color:#7bedc0;font-size:min(7.6vw,18vh)}
-.board footer{min-height:1.2em;color:var(--accent);text-align:center;font-size:clamp(14px,1.5vw,56px)}
-@media (orientation:portrait){
-.board header{grid-template-columns:1fr auto}.brand{display:none}
-.match{grid-template-columns:1fr 1fr;gap:4vh 0}
-.team{align-self:stretch;grid-template-rows:auto 1fr auto auto auto}
-.team[data-side=away]{grid-column:2}
-.team h2{font-size:6vw}.score{font-size:22vw}
-.center{grid-area:2/1/3/3;grid-template-columns:1fr 1fr;align-items:center}
-.center h2,.game:last-child{grid-column:1/-1}
-.clock{font-size:15vw}.shot{font-size:13vw}.timeout{font-size:10vw}
-.game:last-child .clock{font-size:22vw}
+/* Full-screen venue scoreboard styled after an arena LED board. The board is a size container,
+   so every measurement scales with the screen it fills. */
+.board,.empty{
+  --housing:#5f675e;--module:#050505;--line:#1c1c1c;--led:#ff1f1f;--led-glow:rgb(255 31 31/.45);
+  --amber:#ffc83d;--lamp-off:#2c2c2c;--label:#f4f4f4;--muted:#b7bdb5;
+  min-height:100dvh;background:var(--housing);color:var(--label);font-variant-numeric:tabular-nums;line-height:1
 }
-@media(max-height:480px){.board{padding-block:1vh;gap:0}.team,.center{gap:1vh}.board header{padding:0}.team h2{font-size:5vh}.score{font-size:24vh}.clock{font-size:min(10vw,17vh)}.shot,.timeout{font-size:12vh}.stats b{font-size:1.5em}}
+.empty{display:grid;place-content:center;justify-items:center;gap:1.25rem;font-size:clamp(1rem,2.4vmin,1.75rem)}
+.brand{display:flex;align-items:center;gap:.55em;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:clamp(11px,1.6vmin,22px)}
+.brand i{width:.7em;height:.7em;border-radius:50%;background:#ff7b3e}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.board{
+  container-type:size;position:relative;height:100dvh;overflow:hidden;
+  display:grid;grid-template-columns:minmax(0,17fr) minmax(0,58fr) minmax(0,17fr);grid-template-areas:'home center away';
+  align-items:center;gap:3cqi;padding:4cqb 3.2cqi
+}
+
+/* LED digits: red with a soft glow, like lit segments behind smoked glass */
+.led{color:var(--led);font-weight:800;letter-spacing:.02em;text-shadow:0 0 .12em var(--led-glow);transition:color 150ms ease}
+.led[data-dim]{color:#5a1414;text-shadow:none}
+.module{display:grid;place-items:center;position:relative;background:var(--module);border-radius:.8cqmin;box-shadow:inset 0 0 0 1px var(--line)}
+
+/* Player columns */
+.roster{grid-area:home;align-self:stretch;min-height:0;display:flex;flex-direction:column;padding:2.4cqb 1.4cqi;background:var(--module);border-radius:1cqmin}
+.roster[data-side=away]{grid-area:away}
+.roster table{width:100%;height:100%;border-collapse:collapse;table-layout:fixed;--size:min(1.9cqi,calc(64cqb / var(--rows)))}
+.roster thead th{height:1.8em;font-size:calc(var(--size) * .52);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+.roster thead th:first-child{text-align:left;width:22%}
+.roster thead th:last-child{text-align:right;width:22%}
+.roster tbody tr{height:calc(100% / var(--rows))}
+.roster td,.roster tbody th{font-size:var(--size);padding:0;vertical-align:middle}
+.jersey{text-align:left;font-weight:800;color:var(--label)}
+.points{text-align:right;color:var(--led);font-weight:800;text-shadow:0 0 .12em var(--led-glow)}
+.roster .lamps{justify-content:center}
+.roster[data-empty] table{height:auto}
+.none{margin:auto;color:var(--muted);font-size:clamp(12px,1.4cqmin,20px)}
+
+/* Lamps: personal fouls (the fifth is red) and timeouts used */
+.lamps{display:flex;align-items:center;gap:.18em}
+.lamps i{width:.62em;height:.62em;border-radius:50%;background:var(--lamp-off)}
+.lamps i[data-last]{background:#3a0b0b}
+.lamps i[data-on]{background:var(--amber);box-shadow:0 0 .3em rgb(255 200 61/.5)}
+.lamps i[data-on][data-last]{background:var(--led);box-shadow:0 0 .3em var(--led-glow)}
+.lamps[data-kind=timeout]{font-size:min(2.6cqi,5.4cqb);gap:.22em}
+.lamps[data-kind=timeout] i{background:#8b918a}
+.lamps[data-kind=timeout] i[data-on]{background:var(--amber)}
+
+/* Centre: team names and scores, the statistics row, then the clocks */
+.center{grid-area:center;min-width:0;display:grid;gap:3.6cqb}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:3cqi}
+.team{display:grid;gap:1.6cqb;min-width:0}
+.name{text-align:center;font-size:min(3.2cqi,6cqb);font-weight:800;letter-spacing:-.01em;color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.team .module{padding:1.4cqb 0 2cqb}
+.team .led{font-size:min(9.5cqi,21cqb)}
+
+.row{display:flex;align-items:flex-end;justify-content:center;gap:1.8cqi}
+.cell{display:grid;justify-items:center;gap:.9cqb}
+.label{font-size:min(1.25cqi,2.6cqb);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--label)}
+.box{display:grid;place-items:center;min-width:5.4cqi;padding:.9cqb 1cqi;background:var(--module);border-radius:.8cqmin;box-shadow:inset 0 0 0 1px var(--line)}
+.box .led{font-size:min(3.6cqi,7.4cqb)}
+.box[data-size=period]{min-width:6cqi;padding-block:1.3cqb}
+.box[data-size=period] .led{font-size:min(4.8cqi,9.6cqb)}
+.bonus{min-height:1.2em;font-size:min(.95cqi,2cqb);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#4b524a}
+.bonus[data-on]{color:var(--amber);text-shadow:0 0 .4em rgb(255 200 61/.45)}
+.arrow{align-self:center;width:0;height:0;border-block:min(1.3cqi,2.8cqb) solid transparent;transition:border-color 200ms ease}
+.row>.arrow:first-child{border-right:min(1.9cqi,4cqb) solid #868c85}
+.row>.arrow:last-child{border-left:min(1.9cqi,4cqb) solid #868c85}
+.row>.arrow[data-on]:first-child{border-right-color:#fff}
+.row>.arrow[data-on]:last-child{border-left-color:#fff}
+
+/* Game clock with the shot clock or timeout countdown beside it */
+.clocks{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2cqi}
+.clocks>:only-child{grid-column:1/-1}
+.module[data-size=clock]{padding:2.6cqb 2cqi 1.6cqb}
+.module[data-size=clock] .led{font-size:min(10.5cqi,19cqb)}
+.module[data-size=shot]{min-width:13cqi;padding:2.6cqb 1.6cqi 1.6cqb}
+.module[data-size=shot] .led{font-size:min(7cqi,13cqb)}
+.state{position:absolute;top:1.2cqb;left:1.4cqi;font-size:min(1.05cqi,2.2cqb);font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.module[data-size=shot] .state{left:50%;transform:translateX(-50%);white-space:nowrap}
+.state[data-state=Running],.state[data-state=Timeout]{color:#7ee2a8}
+.state[data-state=Paused],.state[data-state="Shot held"],.state[data-state="Timeout paused"]{color:var(--amber)}
+.state[data-state="Period over"],.state[data-state="Shot expired"]{color:#ff6b6b}
+.module[data-kind=timeout] .led{color:var(--amber);text-shadow:0 0 .12em rgb(255 200 61/.45)}
+/* With the operator offline the clocks stop and dim, so nobody reads them as live. */
+.clocks[data-offline] .led{color:#5a1414;text-shadow:none}
+.clocks[data-offline] .module[data-expired]{background:var(--module)}
+.state[data-state="Clock offline"]{color:#ff6b6b}
+/* A steady outline marks the last five seconds; an expired shot clock fills red. */
+.module[data-urgent]{outline:.35cqmin solid var(--led);outline-offset:.35cqmin}
+.module[data-expired]{background:var(--led)}
+.module[data-expired] .led,.module[data-expired] .state{color:#fff;text-shadow:none}
+
+/* Fullscreen control and notices stay out of the board's layout */
+/* Top centre is the one spot no panel uses in either orientation. */
+.fullscreen{position:absolute;top:1.2cqmin;left:50%;transform:translateX(-50%);z-index:1;display:grid;place-items:center;min-width:44px;min-height:44px;border:1px solid rgb(255 255 255/.25);border-radius:10px;color:var(--label);background:rgb(0 0 0/.25);cursor:pointer;opacity:.4;transition:opacity 150ms ease,background-color 150ms ease}
+.fullscreen svg{width:clamp(16px,2cqmin,26px);height:clamp(16px,2cqmin,26px)}
+.fullscreen:focus-visible{opacity:1;outline:2px solid #fff;outline-offset:2px}
+@media (hover:hover) and (pointer:fine){.fullscreen:hover{opacity:1;background:rgb(0 0 0/.45)}}
+.notice{position:absolute;left:50%;bottom:1.6cqmin;transform:translateX(-50%);max-width:90cqi;padding:.6em 1.3em;border-radius:999px;font-size:clamp(12px,1.6cqmin,24px);font-weight:700;text-align:center;visibility:hidden}
+.notice[data-tone]{visibility:visible;background:#000;color:var(--amber)}
+.notice[data-tone=alert]{color:#ff8a80}
+
+/* Portrait screens: scores and clocks on top, both player columns underneath */
+@media (orientation:portrait){
+  .board{grid-template-columns:1fr 1fr;grid-template-rows:auto minmax(0,1fr) auto;grid-template-areas:'center center' 'home away' 'notice notice';align-items:stretch;gap:2.4cqb 3cqi;padding:6cqb 4cqi 3cqb}
+  .center{gap:2.4cqb}
+  .name{font-size:min(5cqi,3cqb)}
+  .team .led{font-size:min(17cqi,10cqb)}
+  .row{gap:2cqi}
+  .label{font-size:min(2.3cqi,1.4cqb)}
+  .box{min-width:9cqi}
+  .box .led{font-size:min(6.5cqi,4cqb)}
+  .box[data-size=period] .led{font-size:min(8cqi,5cqb)}
+  .bonus{font-size:min(1.8cqi,1.1cqb)}
+  .lamps[data-kind=timeout]{font-size:min(4.4cqi,2.8cqb)}
+  .arrow{border-block-width:min(2.2cqi,1.4cqb)}
+  .row>.arrow:first-child{border-right-width:min(3.2cqi,2cqb)}
+  .row>.arrow:last-child{border-left-width:min(3.2cqi,2cqb)}
+  .clocks{gap:3cqi}
+  .module[data-size=clock] .led{font-size:min(15cqi,9cqb)}
+  .module[data-size=shot]{min-width:22cqi}
+  .module[data-size=shot] .led{font-size:min(11cqi,6.5cqb)}
+  .state{font-size:min(2cqi,1.2cqb)}
+  .roster{padding:1.6cqb 3cqi}
+  .roster table{--size:min(3.6cqi,calc(34cqb / var(--rows)))}
+  .notice{grid-area:notice;position:static;transform:none;justify-self:center}
+  .notice:not([data-tone]){display:none}
+}
+@media (prefers-reduced-motion:reduce){.board *{transition:none!important}}
