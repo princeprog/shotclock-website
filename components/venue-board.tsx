@@ -17,7 +17,7 @@ function useVenue(id:string){
  const [message,setMessage]=useState('Connecting to game…')
  const [stale,setStale]=useState(false)
  useEffect(()=>{
-  let stopped=false, source:EventSource|undefined, last=0, pending=false, final=false
+  let stopped=false, source:EventSource|undefined, last=0, pending=false, final=false, revision=0
   const base='/api/scoreboard/'+id
   const url=base+(location.search.includes('public=1')?'?public=1':'?venue=1')
   const controller=new AbortController()
@@ -26,21 +26,26 @@ function useVenue(id:string){
   }
   function receive(board:Board, delay=0){
     if(stopped)return
+    revision++
     const received=performance.now()
     last=received
     setStale(false)
     setData(old=>old&&old.board.version>board.version?old:{board,received,offset:(board.timing?.serverNow??0)+delay-received})
-    if(board.status==='completed'){final=true;source?.close()}
+    final=board.status==='completed'
+    if(final)source?.close()
   }
   async function refresh(){
-    if(pending||stopped||final)return
+    if(pending||stopped)return
     pending=true
+    const started=revision
     const sent=performance.now()
     try{
       const res=await fetch(url,{cache:'no-store',signal:controller.signal})
       if([401,403,404].includes(res.status)){unavailable();return}
       if(!res.ok)throw Error()
-      receive(await res.json(),Math.min(500,(performance.now()-sent)/2))
+      const next=await res.json()
+      // A stream update may already have removed a jersey at this version.
+      if(started===revision)receive(next,Math.min(500,(performance.now()-sent)/2))
     }catch{if(!stopped){setStale(true);setMessage('Connection interrupted. Retrying…')}}
     finally{pending=false}
   }
@@ -71,8 +76,10 @@ function useVenue(id:string){
   const wake=()=>{if(!document.hidden)void refresh()}
   void connect()
   const interval=setInterval(()=>{
-    if(stopped||final||performance.now()-last<11000)return
-    setStale(true);void refresh()
+    if(stopped||document.hidden||performance.now()-last<11000)return
+    // A final result can still lose player publication permission.
+    if(!final)setStale(true)
+    void refresh()
   },4000)
   window.addEventListener('online',wake)
   document.addEventListener('visibilitychange',wake)
@@ -119,7 +126,7 @@ export function BoardView({board,offset,notice,alert,full,onToggle}:{board:Board
  return <main className={styles.board} data-status={board.status}>
   <h1 className={styles.srOnly}>{board.leagueName}, {board.seasonName}: {board.home.name} {score('home')}, {board.away.name} {score('away')}</h1>
   <button type="button" className={styles.fullscreen} aria-label={full?'Exit fullscreen':'Enter fullscreen'} onClick={onToggle}>{full?<MinimizeIcon aria-hidden="true"/>:<MaximizeIcon aria-hidden="true"/>}</button>
-  <Roster side="home" team={board.home}/>
+  <Roster side="home" team={board.home} stale={alert}/>
   <section className={styles.center} aria-label="Score and time">
    <div className={styles.scores}>
     {(['home','away'] as const).map(side=><div key={side} className={styles.team}>
@@ -139,13 +146,13 @@ export function BoardView({board,offset,notice,alert,full,onToggle}:{board:Board
    {live&&board.timing?<ClockFace timing={board.timing} offset={offset}/>
      :<div className={styles.clocks}><div className={styles.module} data-size="clock">{!done&&<span className={styles.state}>{board.status==='scheduled'?'Pre-game':'No game clock'}</span>}<span className={styles.led} data-dim={!done||undefined}>{done?'FINAL':board.status==='scheduled'?`${String(board.format.periodMinutes).padStart(2,'0')}:00`:'--:--'}</span></div></div>}
   </section>
-  <Roster side="away" team={board.away}/>
+  <Roster side="away" team={board.away} stale={alert}/>
   <p className={styles.notice} data-tone={alert?'alert':notice?'info':undefined} role="status">{notice}</p>
  </main>
 }
 
-function Roster({side,team}:{side:'home'|'away';team:Side}){
- const players=team.players??[]
+function Roster({side,team,stale}:{side:'home'|'away';team:Side;stale:boolean}){
+ const players=stale?[]:team.players??[]
  // Like a fixed scoreboard panel, both columns show at least twelve rows so they line up.
  const rows=Math.max(12,players.length)
  return <section className={styles.roster} data-side={side} data-empty={!players.length||undefined} style={{'--rows':rows} as CSSProperties}>
