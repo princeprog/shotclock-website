@@ -11,7 +11,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
   try {
     const upstream = await fetch(`${base.replace(/\/$/, '')}/public/games/${game}/live`, { headers, cache: 'no-store', signal: request.signal })
     if (!upstream.ok || !upstream.body) return Response.json({ error: upstream.status === 404 ? 'Not found' : 'Live updates are unavailable' }, { status: upstream.status === 404 ? 404 : 503 })
-    return new Response(upstream.body, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', 'X-Accel-Buffering': 'no' } })
+    return new Response(upstream.body, { headers: { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'private, no-store, no-transform', 'X-Accel-Buffering': 'no' } })
   } catch {
     return Response.json({ error: 'Live updates are unavailable' }, { status: 503 })
   }

@@ -1,8 +1,7 @@
 import type {VenueTime} from './venue-time'
 import { notFound } from 'next/navigation'
 
-// Server-only access to the Shotclock API's public endpoints. Responses are cached for up to five minutes
-// and refreshed sooner when the API calls /api/revalidate with a matching tag.
+// Server-only access. Only responses without player details use the five-minute tag cache.
 const REVALIDATE_SECONDS = 300
 
 export type SeasonStatus = 'active' | 'completed'
@@ -21,6 +20,7 @@ export type LivePlayerLine = { rosterId: string; name: string; jersey: number | 
 export type LiveSide = { seasonTeamId: string | null; name: string; score: number; teamFouls: number; timeouts: number; inBonus: boolean; players: LivePlayerLine[] }
 export type LivePlay = { id: string; sequence: number; kind: string; points: number | null; seasonTeamId: string | null; player: string | null; period: number; clockMs: number | null; voided: boolean }
 export type LiveGameState = {
+  live: boolean; forfeit: Game['forfeit']
   timing?: VenueTime | null
   gameId: string; status: 'scheduled' | 'live' | 'completed'; version: number; stage: string; scheduledAt: string | null; venueName: string | null; timeZone: string | null
   format: { periodCount: number; periodMinutes: number; overtimeMinutes: number; bonusFouls: number }; period: number
@@ -56,12 +56,12 @@ export type PlayerStatLine = { player: { rosterId: string; name: string; jersey:
 export type PlayerStatsResponse = { division: Division; players: PlayerStatLine[] }
 export type TeamResponse = { division: Division; team: Team; standing: StandingRow; stats: TeamStats; games: Game[]; players: PlayerStatLine[] }
 
-// Tagged responses are cached; 'live' responses change by the second and are never cached.
-async function get<T>(path: string, tags: string[] | 'live'): Promise<T> {
+// A grant can expire without a write or webhook. Always recheck player visibility.
+async function get<T>(path: string, tags: string[] | 'fresh'): Promise<T> {
   const base = process.env.SHOTCLOCK_API_URL
   if (!base) throw new Error('SHOTCLOCK_API_URL is not set')
   const headers: HeadersInit = process.env.PUBLIC_SITE_KEY ? { 'x-shotclock-site-key': process.env.PUBLIC_SITE_KEY } : {}
-  const response = await fetch(`${base.replace(/\/$/, '')}/public${path}`, tags === 'live' ? { headers, cache: 'no-store' } : { headers, next: { revalidate: REVALIDATE_SECONDS, tags } })
+  const response = await fetch(`${base.replace(/\/$/, '')}/public${path}`, tags === 'fresh' ? { headers, cache: 'no-store' } : { headers, next: { revalidate: REVALIDATE_SECONDS, tags } })
   if (response.status === 404) notFound()
   if (!response.ok) throw new Error(`The Shotclock API returned ${response.status}`)
   return response.json() as Promise<T>
@@ -84,12 +84,12 @@ export const getGames = (league: string, season: string, params: { division?: st
   get<GamesResponse>(`${seasonPath(league, season)}/games${query(params)}`, leagueTag(league))
 export const getStandings = (league: string, season: string, division?: string) => get<StandingsResponse>(`${seasonPath(league, season)}/standings${query({ division })}`, leagueTag(league))
 export const getStats = (league: string, season: string, division?: string) => get<StatsResponse>(`${seasonPath(league, season)}/stats${query({ division })}`, leagueTag(league))
-export const getPlayerStats = (league: string, season: string, division?: string) => get<PlayerStatsResponse>(`${seasonPath(league, season)}/stats/players${query({ division })}`, leagueTag(league))
+export const getPlayerStats = (league: string, season: string, division?: string) => get<PlayerStatsResponse>(`${seasonPath(league, season)}/stats/players${query({ division })}`, 'fresh')
 export const getTeams = (league: string, season: string, division?: string) => get<TeamsResponse>(`${seasonPath(league, season)}/teams${query({ division })}`, leagueTag(league))
-export const getTeam = (league: string, season: string, team: string) => get<TeamResponse>(`${seasonPath(league, season)}/teams/${encodeURIComponent(team)}`, leagueTag(league))
+export const getTeam = (league: string, season: string, team: string) => get<TeamResponse>(`${seasonPath(league, season)}/teams/${encodeURIComponent(team)}`, 'fresh')
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 // Query values from the address bar; anything malformed falls back to the default instead of erroring.
 export const uuidParam = (value: string | string[] | undefined) => (typeof value === 'string' && UUID.test(value) ? value : undefined)
 export const getGameDetail = (league: string, season: string, game: string) =>
-  get<{ league: League; season: Season; game: LiveGameState }>(`${seasonPath(league, season)}/games/${encodeURIComponent(game)}`, 'live')
+  get<{ league: League; season: Season; game: LiveGameState }>(`${seasonPath(league, season)}/games/${encodeURIComponent(game)}`, 'fresh')

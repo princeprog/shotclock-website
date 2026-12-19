@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { PlayerStatLine } from '@/lib/api'
 import { ScrollTable } from '@/components/scroll-table'
+import { PlayerDataRefresh } from '@/components/player-data-refresh'
 import { TeamBadge } from '@/components/team-badge'
 import { TileHeader } from '@/components/tile-header'
 import { teamHref } from '@/lib/routes'
@@ -46,6 +47,7 @@ export function PlayerLeaders({ players, league, season, title }: { players: Pla
 export function PlayerStatsTable({ players, league, season, title, showTeam = true }: { players: PlayerStatLine[]; league: string; season: string; title: string; showTeam?: boolean }) {
   return (
     <section aria-labelledby="player-stats" className="tile overflow-hidden py-5 sm:py-6">
+      <PlayerDataRefresh />
       <TileHeader id="player-stats" title={title} className="mb-2 px-5 sm:px-6" />
       <ScrollTable>
         <table className="w-full min-w-max text-[0.9375rem]">
@@ -58,7 +60,7 @@ export function PlayerStatsTable({ players, league, season, title, showTeam = tr
           </tr></thead>
           <tbody className="divide-y divide-line">{players.map((row) => (
             <tr key={row.player.rosterId} data-team={row.team.teamId} className="bg-surface">
-              <th scope="row" className="sticky left-0 bg-inherit py-2.5 pr-3 pl-5 text-left font-medium sm:pl-6"><span className="mr-2 font-mono text-xs text-muted-foreground">{row.player.jersey ?? '–'}</span>{row.player.name}</th>
+              <th scope="row" className="sticky left-0 bg-inherit py-2.5 pr-3 pl-5 text-left font-medium sm:pl-6">{row.player.jersey !== null && <span className="mr-2 font-mono text-xs text-muted-foreground">#{row.player.jersey}</span>}{row.player.name}</th>
               {showTeam && <td className="px-3"><Link href={teamHref(league, season, row.team.id)} className="flex items-center gap-2 hover:underline"><TeamBadge name={row.team.name} abbreviation={row.team.abbreviation} size="sm" /><span className="max-w-[10rem] truncate">{row.team.name}</span></Link></td>}
               <td className="px-3 text-right text-muted-foreground tabular">{row.games}</td>
               {[row.perGame.points, row.perGame.rebounds, row.perGame.assists, row.perGame.steals, row.perGame.blocks, row.perGame.turnovers, row.perGame.fouls].map((value, index) => (
@@ -68,7 +70,7 @@ export function PlayerStatsTable({ players, league, season, title, showTeam = tr
           ))}</tbody>
         </table>
       </ScrollTable>
-      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted-foreground sm:px-6">Per-game averages from final games scored live. GP counts games with recorded stats.</p>
+      <p className="mt-4 max-w-[70ch] px-5 text-sm leading-relaxed text-muted-foreground sm:px-6">Only players with publication consent appear here. GP counts appearances in games scored live, including games with zero stats.</p>
     </section>
   )
 }
